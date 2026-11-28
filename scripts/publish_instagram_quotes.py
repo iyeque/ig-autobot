@@ -267,13 +267,27 @@ def main():
 
     # Reuse main Instagram uploader so hosted-url fallback works
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '.')))
-    from publish import publish_single
+    from publish import publish_single, publish_story, publish_story_local
     token = os.environ.get("IG_ACCESS_TOKEN")
     if not token:
         print("❌ Missing IG_ACCESS_TOKEN")
         sys.exit(1)
     if not publish_single(os.environ.get("IG_USER_ID"), image_path, caption, token):
         sys.exit(1)
+
+    # Every IG post gets a companion story, including quotes. The image was
+    # generated in this run, so its Pages URL is usually not deployed yet —
+    # try the URL, then upload the local file directly.
+    story_url = "https://iyeque.github.io/ig-autobot/images/quote_post.jpg"
+    story_ok = publish_story(os.environ.get("IG_USER_ID"), story_url, token)
+    if not story_ok and os.path.exists(image_path):
+        story_ok = publish_story_local(
+            os.environ.get("IG_USER_ID"), image_path, token, story_url
+        )
+    if story_ok:
+        print("✓ Instagram quote story published.")
+    else:
+        print("⚠ Instagram quote story FAILED — post succeeded without a story.")
 
     state["posted_ids"].append(quote["id"])
     state["last_posted_id"] = quote["id"]

@@ -223,6 +223,11 @@ def resolve_bundle_media(
         image_path = image_local.replace("\\", "/")
     if os.path.exists(story_local):
         story_path = story_local.replace("\\", "/")
+    elif story_path and not story_path.startswith("http") and not os.path.exists(story_path):
+        # The orchestrator records images/story_<ts>.jpg but no renderer creates
+        # it. Without this fallback every IG story URL 404s and the story is
+        # silently skipped. The post image is always available, so use it.
+        story_path = active.get("image", "") or story_path
 
     def _clean_path(path: str) -> str:
         path = path.replace("\\", "/")
@@ -249,7 +254,7 @@ def resolve_bundle_media(
             return ""
         if path.startswith("http"):
             return path
-        cleaned = _clean_path(path)
+        cleaned = _url_path(_clean_path(path))
         if subdir and not cleaned.startswith(f"{subdir}/"):
             cleaned = f"{subdir}/{cleaned}"
         return base_url + cleaned

@@ -396,30 +396,28 @@ def prepare():
             os.remove(orphan)
             print("Removed stale reel.mp4 (no active reel)")
 
-    # Same careful handling for story.jpg
+    # Same careful handling for story.jpg. Every IG post must have a story, so
+    # when the bundle's dedicated story file was never rendered (the
+    # orchestrator records images/story_<ts>.jpg but nothing writes it), use
+    # the post image instead of shipping no story at all.
     story_field = active.get("story")
     story_basename = os.path.basename(story_field) if story_field else "story.jpg"
-    if story_field:
-        story_candidate = os.path.join(state_dir, story_basename)
-        if os.path.exists(story_candidate):
-            print(f"Preserved active-bundle story: {story_candidate}")
-        orphan_s = os.path.join(state_dir, "story.jpg")
-        if orphan_s != story_candidate and os.path.exists(orphan_s):
-            os.remove(orphan_s)
-            print("Removed orphan story.jpg (belongs to a previous bundle)")
+    story_candidate = os.path.join(state_dir, story_basename)
+    post_img = active.get("image")
+    post_candidate = os.path.join(state_dir, os.path.basename(post_img)) if post_img else ""
+
+    if story_field and os.path.exists(story_candidate):
+        print(f"Preserved active-bundle story: {story_candidate}")
     else:
-        # No story field — fall back to the post image so every post has a story
+        if story_field:
+            print(f"⚠ Active-bundle story missing: {story_candidate} — using post image")
         orphan_s = os.path.join(state_dir, "story.jpg")
         if os.path.exists(orphan_s):
             os.remove(orphan_s)
-            print("Removed stale story.jpg (no active story)")
-        post_img = active.get("image")
-        if post_img:
-            post_basename = os.path.basename(post_img)
-            post_candidate = os.path.join(state_dir, post_basename)
-            if os.path.exists(post_candidate):
-                shutil.copy(post_candidate, orphan_s)
-                print(f"Using post image as story: {post_candidate} -> story.jpg")
+            print("Removed stale story.jpg (belongs to a previous bundle)")
+        if post_candidate and os.path.exists(post_candidate):
+            shutil.copy(post_candidate, orphan_s)
+            print(f"Using post image as story: {post_candidate} -> story.jpg")
     # Note: carousel.json is NOT in the stale list above — it's preserved
     # for the carousel loading logic below. The carousel/ dir is still cleaned.
     carousel_dir = os.path.join(state_dir, "carousel")

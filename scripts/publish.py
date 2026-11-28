@@ -196,6 +196,55 @@ def publish_story(user_id, image_url, access_token):
         break
     return False
 
+
+def story_candidates(media, base_url, image_urls=None):
+    """Ordered story image URLs: dedicated story first, post image as fallback.
+
+    A story is mandatory for every IG post. The bundle's story asset is often
+    missing (or not deployed to Pages yet), so the post image must always be
+    available as the next candidate.
+    """
+    urls = []
+
+    def add(url):
+        if not url:
+            return
+        cleaned = url.replace("\\", "/")
+        while cleaned.startswith("./"):
+            cleaned = cleaned[2:]
+        full = cleaned if cleaned.startswith("http") else base_url + cleaned.lstrip("/")
+        if full not in urls:
+            urls.append(full)
+
+    add(media.get("story", ""))
+    for url in image_urls or []:
+        add(url)
+    return urls
+
+
+def publish_story_local(user_id, local_path, access_token, hosted_url=""):
+    """Story upload with local binary fallback when the hosted URL is not live."""
+    if not local_path or not os.path.exists(local_path):
+        print("❌ No local story image for binary fallback.")
+        return False
+    base_url = "https://iyeque.github.io/ig-autobot/"
+    image_url = hosted_url or base_url + "images/" + os.path.basename(local_path)
+    print(f"Creating story container from local file {local_path} ({image_url})")
+    with open(local_path, "rb") as f:
+        r = requests.post(
+            f"https://graph.facebook.com/v18.0/{user_id}/media",
+            data={"image_url": image_url, "media_type": "STORIES", "access_token": access_token},
+            files={"file": (os.path.basename(local_path), f, "image/jpeg")},
+        )
+    creation_id = r.json().get("id")
+    if not creation_id:
+        print(f"❌ Story binary upload failed: {r.text[:300]}")
+        return False
+    if not wait_for_media(user_id, creation_id, access_token):
+        return False
+    return publish_container(user_id, creation_id, access_token)
+
+
 def publish_reel_with_name(user_id, video_url, caption, audio_name, access_token):
     """Publishes a Reel (video) post using URL-based upload."""
     print(f"Creating reel container for {video_url} with audio: {audio_name}")
@@ -595,58 +644,44 @@ def main():
             pass
 
         print(f"Story flag detected (type={story_type}). Posting to Stories...")
-        story_url = None
-        # Priority 1: media["story"] from active bundle (may be URL or file path)
-        if media.get("story"):
-            story_path = media["story"]
-            if story_path.startswith("http"):
-                story_url = story_path
-            elif os.path.exists(story_path):
-                story_url = base_url + story_path.replace("\\", "/")
-            # else: the bundle references a story that was never generated (or
-            # was cleaned up). Leave story_url None — building a URL anyway
-            # made the publisher burn 15 retries x 20s polling a 404, and the
-            # reel upload that followed never ran.
-        # Priority 2: the active bundle's OWN story file, matched by post_id.
-        # This used to glob images/story_*.jpg and take the newest, which
-        # published a stale story from a previous bundle whenever the current
-        # bundle had none (bundle 311 shipped a Sept 30 story).
+        # Every IG post gets a story. Candidates are ordered so a dedicated
+        # story file wins, but the post image is always available if that file
+        # was never rendered or hasn't reached Pages yet.
+        urls = story_candidates(media, base_url, image_urls)
         _pid = active.get("post_id")
-        if not story_url and _pid:
+        if _pid:
             own = os.path.join("images", f"story_{_pid}.jpg")
             if os.path.exists(own):
-                story_url = base_url + own.replace("\\", "/")
-            else:
-                # Fall back to a timestamped story only if it belongs to this
-                # bundle (story_<timestamp>.jpg where timestamp matches the post).
-                # Only accept it when the file actually exists locally — building
-                # a URL for a file that isn't there made the publisher burn
-                # 15 retries x 20s polling a 404, and the reel upload never ran.
-                for cand in sorted(glob.glob("images/story_*.jpg"), reverse=True):
-                    ts = os.path.basename(cand)[len("story_"):-len(".jpg")]
-                    if media.get("image") and ts in str(media.get("image")):
-                        story_url = base_url + cand.replace("\\", "/")
-                        break
-        if not story_url:
-            print("ℹ No story for this bundle — skipping story publish.")
-        # Priority 3: post image URL (fallback — always available if post succeeded)
-        if not story_url and image_urls:
-            story_url = image_urls[0] if image_urls[0].startswith("http") else base_url + image_urls[0]
-        if not story_url:
-            print("❌ No story image available for story fallback. Skipping story publish.")
-            story_success = False
-            story_url = ""
+                own_url = base_url + own.replace("\\", "/")
+                urls = [own_url] + [u for u in urls if u != own_url]
 
-        # Story is optional: use a short liveness budget so a missing/stale
-        # story image can't burn the full 15x20s (5 min) polling a 404.
-        if story_url and not check_url_live(story_url, max_retries=3, delay=5):
-            print("❌ Story URL not accessible. Skipping story publish.")
-            story_success = False
-        elif story_url:
-            story_success = publish_story(user_id, story_url, access_token)
+        if not urls:
+            print("❌ No story image available for story fallback. Skipping story publish.")
+        for idx, url in enumerate(urls):
+            retries, delay = (3, 5) if idx == 0 else (2, 3)
+            if not check_url_live(url, max_retries=retries, delay=delay):
+                print(f"⚠ Story candidate not live: {url}")
+                continue
+            if publish_story(user_id, url, access_token):
+                story_success = True
+                break
+
+        # Last resort: upload the prepared local image as a binary container.
+        # This covers Pages deployment lag, which previously made the story
+        # silently disappear even though the post itself succeeded.
+        if not story_success:
+            for local in (media.get("image_local"), "story.jpg", "output.jpg"):
+                if local and os.path.exists(local) and publish_story_local(
+                    user_id, local, access_token
+                ):
+                    story_success = True
+                    break
 
         if story_success:
             print("✓ Story published.")
+        else:
+            print("❌ Story publish failed for every candidate.")
+        if os.path.exists("post_story.flag"):
             os.remove("post_story.flag")
 
     if not success:

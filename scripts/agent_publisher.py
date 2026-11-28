@@ -58,6 +58,13 @@ def _invalidate_image_cache() -> None:
             print(f"  ⚠ Could not clear image cache {cache}: {e}")
 
 
+def fb_story_image_candidates(fmt: str = "") -> tuple[str, ...]:
+    """Ordered Facebook story image paths for a publish format."""
+    if fmt == "quote":
+        return ("images/quote_post.jpg", "quote_post.jpg", "story.jpg", "output.jpg")
+    return ("story.jpg", "images/quote_post.jpg", "quote_post.jpg", "output.jpg")
+
+
 # ── Brand configuration ──────────────────────────────────────────────────
 BRAND = {
     "main": {
@@ -444,12 +451,11 @@ def publish_main(brand: dict, platforms: list[str] | None = None, day: int | Non
         fb_token = os.environ.get("FB_PAGE_ACCESS_TOKEN") or os.environ.get("IG_ACCESS_TOKEN")
         # Quote posts have no active_bundle, so story.jpg/output.jpg may not exist.
         # Fall back through every candidate instead of pointing at a missing file.
+        # Quote runs start from a repo where story.jpg may be left over from
+        # the previous standard post, so the freshly generated quote image
+        # must win for that format.
         story_img = next(
-            (
-                p
-                for p in ("story.jpg", "quote_post.jpg", "output.jpg")
-                if os.path.exists(p)
-            ),
+            (p for p in fb_story_image_candidates(fmt) if os.path.exists(p)),
             "",
         )
         # `active` is None for quote/self-contained formats — never call .get() on it.
