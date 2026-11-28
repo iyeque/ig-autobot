@@ -567,14 +567,16 @@ Rules:
     user = f"Write a {platform} caption for: {topic.get('title', '')}"
     # Cap at 500 tokens (AI Horde kudos limit); captions fit within this
     gen_tokens = min(max_c, 500)
-    cap = llm_call(system, user, max_tokens=gen_tokens) or ""
+    cap = _clean_caption_text(llm_call(system, user, max_tokens=gen_tokens) or "", platform)
     # Minimum-length floor: a max-only prompt lets the model return a few
     # hundred characters of generic copy (bundle 334's LinkedIn post was 471
     # chars against a 2323-char reflection). Retry once, then fall back to the
     # reflection so a thin caption can never ship.
     floor = MIN_LENGTHS.get(platform, 0)
     if len(cap) < floor:
-        retry = llm_call(system, user, max_tokens=gen_tokens) or ""
+        retry = _clean_caption_text(
+            llm_call(system, user, max_tokens=gen_tokens) or "", platform
+        )
         if len(retry) >= floor:
             cap = retry
         else:
@@ -595,6 +597,71 @@ def _clean_llm_text(text: str) -> str:
     elif "<think>" in low:
         text = text[low.index("<think>") + len("<think>"):]
     text = re.sub(r"^\s*(thinking process|reasoning|analysis)\s*:?\s*", "", text, flags=re.I)
+    return text.strip()
+
+
+def _extract_platform_caption(data, platform: str):
+    """Pull the human caption out of an agent's structured JSON answer."""
+    keys = {
+        "instagram": ("instagrampost", "caption", "text", "post"),
+        "linkedin": ("linkedinpost", "caption", "text", "post"),
+        "threads": ("threadspost", "caption", "text", "post"),
+        "bluesky": ("blueskypost", "caption", "text", "post"),
+        "youtube": ("youtubepost", "title", "caption", "text"),
+        "pinterest": ("pinterestpost", "description", "caption", "text"),
+    }.get(platform, ("caption", "text", "post", "description"))
+    node = data
+    for key in keys:
+        if isinstance(node, dict) and key in node:
+            node = node[key]
+            break
+    if isinstance(node, str):
+        return node.strip()
+    if isinstance(node, dict):
+        for key in ("caption", "text", "description", "content", "post"):
+            if isinstance(node.get(key), str):
+                return node[key].strip()
+    return ""
+
+
+def _clean_caption_text(text: str, platform: str = "") -> str:
+    """Strip agent scaffolding from an LLM caption before it is published.
+
+    Agents sometimes return a fenced JSON object full of production notes
+    (visualconcept, ctastrategy, hashtagmix) or a menu of variants. Only the
+    actual post copy may ship — everything else is a meta leak.
+    """
+    text = _clean_llm_text(text or "")
+    stripped = text.strip()
+    if stripped.startswith("```"):
+        stripped = re.sub(r"^```[a-zA-Z]*\s*", "", stripped)
+        stripped = re.sub(r"\s*```$", "", stripped).strip()
+        text = stripped.rstrip("`").strip()
+    if text.startswith("{"):
+        try:
+            data = json.loads(text)
+            extracted = _extract_platform_caption(data, platform)
+            if extracted:
+                text = extracted
+        except (ValueError, TypeError):
+            # Agents sometimes emit truncated JSON — recover the caption field
+            # directly instead of shipping the whole broken object.
+            match = re.search(
+                r'"(?:caption|description|text)"\s*:\s*"((?:\\.|[^"\\])*)(?:"|$)', text
+            )
+            if match:
+                try:
+                    text = json.loads('"' + match.group(1) + '"')
+                except (ValueError, TypeError):
+                    text = match.group(1).replace("\\n", "\n")
+
+    # Variant menus: "Here are three options..." / "Option 1 (Most Direct): ..."
+    # Keep only the first option's copy, not the menu or the other options.
+    if re.search(r"here\s+are\s+(?:three|two|four|five|\d+)\s+options", text, re.I):
+        parts = re.split(r"\boption\s*\d+\b[^\n:]*:\s*", text, flags=re.I)
+        if len(parts) > 1:
+            text = parts[1].strip()
+    text = re.sub(r"^\s*option\s*\d+\b[^\n:]*:\s*", "", text, flags=re.I)
     return text.strip()
 
 

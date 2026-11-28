@@ -59,13 +59,15 @@
     .badge.b2 { background: var(--accent-2); }
     .badge.b3 { background: var(--accent-3); color: var(--ink); }
     .headline {
-      font-size: 52px;
+      font-size: 46px;
       font-weight: 900;
       text-align: center;
       color: var(--ink);
       text-transform: uppercase;
       line-height: 1.1;
       max-width: 92%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .highlight {
       background: var(--accent-2);
@@ -124,6 +126,18 @@
       font-weight: 700;
       letter-spacing: 0.1em;
     }
+    .bg-image {
+      position: absolute; inset: 0;
+      background-image: url("{{ image_rel_path }}");
+      background-size: cover; background-position: center;
+      filter: brightness(0.62) saturate(1.15);
+      z-index: 0;
+    }
+    .bg-veil {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(254,242,242,.70), rgba(254,243,199,.78));
+      z-index: 1;
+    }
     .progress-bar {
       position: absolute;
       top: 0; left: 0;
@@ -146,6 +160,8 @@
 </head>
 <body>
   <div id="root" data-composition-id="{{ composition_name }}" data-start="0" data-width="1080" data-height="1920" data-duration="{{ duration_s }}" data-fps="30">
+    <div class="bg-image" id="bg"></div>
+    <div class="bg-veil"></div>
     <div class="progress-bar" id="progress"></div>
 
     <!-- Frames -->

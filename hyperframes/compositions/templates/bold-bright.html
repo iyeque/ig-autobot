@@ -28,6 +28,18 @@
       display: flex; align-items: center; justify-content: center;
       flex-direction: column;
     }
+    .bg-image {
+      position: absolute; inset: 0;
+      background-image: url("{{ image_rel_path }}");
+      background-size: cover; background-position: center;
+      filter: brightness(0.58) saturate(1.2);
+      z-index: 0;
+    }
+    .bg-veil {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(254,243,199,.72), rgba(255,255,255,.62));
+      z-index: 1;
+    }
     .bg-shape {
       position: absolute;
       width: 200%; height: 200%;
@@ -60,13 +72,15 @@
       left: 40px;
     }
     .slide-headline {
-      font-size: 64px;
+      font-size: 54px;
       font-weight: 900;
       text-align: center;
       color: var(--ink);
       text-transform: uppercase;
       line-height: 1.1;
       max-width: 90%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .slide-sub {
       font-size: 32px;
@@ -129,6 +143,8 @@
 </head>
 <body>
   <div id="root" data-composition-id="{{ composition_name }}" data-start="0" data-width="1080" data-height="1920" data-duration="{{ duration_s }}" data-fps="30">
+    <div class="bg-image" id="bg"></div>
+    <div class="bg-veil"></div>
     <div class="bg-shape"></div>
 
     <!-- Slides -->

@@ -74,6 +74,47 @@ def resolve_audio_path(raw: str | None) -> str | None:
     return None
 
 
+def clean_reel_caption(text: str) -> str:
+    """Use only the human caption from a bundled caption field.
+
+    Some agent bundles stored fenced JSON with visualconcept/ctastrategy
+    fields (bundle 372). Those production notes must never be animated into
+    a reel, even when an older bundle still carries them.
+    """
+    text = (text or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```[a-zA-Z]*\s*", "", text)
+        text = re.sub(r"\s*```$", "", text).strip().rstrip("`").strip()
+    if text.startswith("{"):
+        try:
+            data = json.loads(text)
+            def _find(node):
+                if isinstance(node, str):
+                    return node.strip()
+                if isinstance(node, dict):
+                    for key in ("caption", "text", "description", "content", "post"):
+                        if isinstance(node.get(key), str):
+                            return node[key].strip()
+                    for key in ("instagrampost", "linkedinpost", "post", "caption"):
+                        if key in node:
+                            return _find(node[key]) or ""
+                return ""
+            found = _find(data)
+            if found:
+                text = found
+        except (ValueError, TypeError):
+            # Truncated JSON: recover the human caption field itself.
+            match = re.search(
+                r'"(?:caption|description|text)"\s*:\s*"((?:\\.|[^"\\])*)(?:"|$)', text
+            )
+            if match:
+                try:
+                    text = json.loads('"' + match.group(1) + '"')
+                except (ValueError, TypeError):
+                    text = match.group(1).replace("\\n", "\n")
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def split_phrases(text: str, max_words: int = 6) -> list:
     words = text.split()
     phrases = []
@@ -131,7 +172,7 @@ def _prepare_hook_machine(post_id, image_rel_path, caption_text, topic, duration
 def _prepare_bold_bright(post_id, image_rel_path, caption_text, topic, duration_s,
                          brand_name, brand_handle, audio_path):
     """Bright, punchy, rapid slide cuts, end CTA."""
-    phrases = split_phrases(caption_text, max_words=6)[:5]
+    phrases = split_phrases(caption_text, max_words=5)[:5]
     if not phrases:
         phrases = [topic or "Bold insight"]
 
@@ -167,7 +208,7 @@ def _prepare_bold_bright(post_id, image_rel_path, caption_text, topic, duration_
 def _prepare_educational_save(post_id, image_rel_path, caption_text, topic, duration_s,
                               brand_name, brand_handle, audio_path):
     """Educational save-bait: badges, highlighted keywords, progress bar, save CTA."""
-    phrases = split_phrases(caption_text, max_words=8)[:4]
+    phrases = split_phrases(caption_text, max_words=5)[:4]
     if not phrases:
         phrases = [topic or "Did you know?"]
 
@@ -347,7 +388,9 @@ def main():
         raise SystemExit(f"Image not found for bundle {args.post_id}: {image_rel}")
 
     captions = active.get("captions") or {}
-    caption_text = args.caption or captions.get("instagram") or captions.get("linkedin") or ""
+    caption_text = clean_reel_caption(
+        args.caption or captions.get("instagram") or captions.get("linkedin") or ""
+    )
     if not caption_text:
         raise SystemExit(f"No caption available for bundle {args.post_id}")
 
