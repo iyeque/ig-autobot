@@ -19,6 +19,11 @@ from typing import List, Optional
 import requests
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
+try:
+    from cloudflare_image_utils import cf_background
+except ImportError:  # imported as scripts.<module> from repo root
+    from scripts.cloudflare_image_utils import cf_background
+
 
 CLOUDFLARE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 # Light, warm, calm imagery that suits a parenting/safety brand and carries
@@ -55,17 +60,8 @@ def _font(size: int, bold: bool = False):
 
 
 def _cf_background(prompt: str, account_id: str, token: str) -> Image.Image:
-    url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{CLOUDFLARE_MODEL}"
-    r = requests.post(url, headers={"Authorization": f"Bearer {token}"},
-                      json={"prompt": prompt}, timeout=120)
-    r.raise_for_status()
-    if "image" in r.headers.get("content-type", ""):
-        raw = r.content
-    else:
-        raw = base64.b64decode(r.json().get("result", {}).get("image", ""))
-    if not raw:
-        raise RuntimeError("Cloudflare returned no image payload")
-    return Image.open(io.BytesIO(raw)).convert("RGB")
+    """Backward-compatible wrapper around the shared retrying fetch."""
+    return cf_background(prompt, account_id, token)
 
 
 def _render_slide(bg: Image.Image, text: str, idx: int, footer: str, is_cta: bool) -> Image.Image:
@@ -140,12 +136,19 @@ def generate_carousel_cloudflare_wilma(topic: str, footer_text: str, timestamp: 
         os.makedirs("images", exist_ok=True)
         paths = []
         for i, text in enumerate(slide_texts):
-            bg = _cf_background(BG_PROMPTS[i], account_id, token)
+            try:
+                bg = _cf_background(BG_PROMPTS[i], account_id, token)
+            except Exception as e:
+                # One failed slide must not throw away the Cloudflare images
+                # already rendered for the rest of the deck. Render only this
+                # slide on Wilma's cream paper and keep the rest intact.
+                print(f"  ⚠ Cloudflare Wilma slide {i+1} failed ({e}) — cream fallback for this slide.")
+                bg = Image.new("RGB", (1080, 1350), CREAM)
             slide = _render_slide(bg, text, i + 1, footer_text, is_cta=(i == 4))
             p = f"images/carousel_{timestamp}_slide_{i+1}.jpg"
             slide.save(p, format="JPEG", quality=95, optimize=True)
             paths.append(p)
-            print(f"  ✓ Cloudflare Wilma carousel slide {i+1}: {p}")
+            print(f"  ✓ Wilma carousel slide {i+1}: {p}")
         return paths
     except Exception as e:
         print(f"  ⚠ Cloudflare Wilma carousel failed ({e}) — using PIL Wilma fallback.")

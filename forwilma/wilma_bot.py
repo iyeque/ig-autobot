@@ -3,6 +3,7 @@ import sys
 import random
 import glob as _glob
 import hashlib
+import re
 
 # type: ignore[reportAttributeAccessIssue] — Pyright doesn't track io.TextIOWrapper.reconfigure
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
@@ -327,6 +328,111 @@ def _wilma_caption_complete(text: str) -> bool:
     return body.endswith((".", "!", "?", "…", '"', "”", ")"))
 
 
+# Source of truth for Wilma reflections. Used by AI Horde, OpenRouter and the
+# resume path so depth does not depend on which generator happens to answer.
+WILMA_REFLECTION_SYSTEM = (
+    "You are Wilma, a parent of one 2-year-old daughter and the founder of "
+    "Digital Guardian. Write a first-person reflection in warm, plain, "
+    "evidence-based language. Never preach or lecture. "
+    "Give the reader four things: (1) one concrete scene with a time, place, "
+    "object or setting they can picture; (2) the mechanism — why the behaviour "
+    "changed, not only that it changed; (3) one small action they can try "
+    "tonight; (4) a single honest closing question. "
+    "Use real, checkable references only when you are certain of them. "
+    "Never invent statistics or children of other ages. "
+    "Do not add links, URLs or calls to action — the pipeline appends them. "
+    "Finish every sentence. No AI-isms, no placeholders, no meta commentary."
+)
+
+# Free resources verified on digitalguardianwellness.org. The browser
+# extension and desktop app are described as in progress, never as shipped.
+_WILMA_SITE_CTAS = {
+    "safety": (
+        "We put the same thinking into a free five-step family agreement "
+        "covering screen time, safety and respect: "
+        "digitalguardianwellness.org/family-agreements"
+    ),
+    "reset": (
+        "If you want a plan instead of another promise, build one with our "
+        "free screen-time and family-agreement tools: "
+        "digitalguardianwellness.org/screen-time"
+    ),
+    "focus": (
+        "We are building a browser extension and desktop app to make these "
+        "boundaries easier to keep. Until then, the free tools are live at "
+        "digitalguardianwellness.org/screen-time"
+    ),
+    "builder": (
+        "This is why we are building the browser extension and desktop app — "
+        "boundaries that live where the distraction does. Free tools and "
+        "field notes: digitalguardianwellness.org"
+    ),
+}
+
+_WILMA_CONCRETE_ACTIONS = (
+    (("scam", "link", "permission", "phish"),
+     "Tonight, write one rule for unknown links into your family agreement: pause, check the sender, then ask before tapping."),
+    (("dinner", "meal", "table", "charging"),
+     "Tonight, move one phone out of the room before the first plate lands — and notice what fills the silence."),
+    (("bedroom", "sleep", "night", "wind-down"),
+     "This week, move the charger out of the bedroom and leave one lamp on instead of one more scroll."),
+    (("notification", "focus", "deep work", "attention"),
+     "Try one hour with every non-human notification off. Keep calls from real people, silence the rest."),
+    (("screen time", "hours", "tracked", "data"),
+     "Pick one thirty-minute window that is phone-free and write it into your family agreement tonight."),
+    (("parental control", "rule", "boundary", "monitor"),
+     "Explain one existing rule to your child tonight and ask them what they would change about it."),
+    (("poll", "sandbox", "experiment"),
+     "Vote in the poll, then tell us the one rule your house actually keeps."),
+)
+
+_WILMA_DETAIL_RE = re.compile(
+    r"\b(tonight|morning|evening|dinner|bedtime|kitchen|bedroom|table|hour|"
+    r"minute|thirty|\d+|notification|charger|agreement|workshop|rule)\b",
+    re.IGNORECASE,
+)
+
+
+def _wilma_concrete_line(topic: str) -> str:
+    """A specific, testable action drawn from the topic keywords."""
+    t = (topic or "").lower()
+    for keys, action in _WILMA_CONCRETE_ACTIONS:
+        if any(k in t for k in keys):
+            return action
+    return "Try one room, one hour and one device-free habit tonight."
+
+
+def _wilma_site_cta(pillar: str, topic: str) -> str:
+    t = (topic or "").lower()
+    if any(k in t for k in ("poll", "sandbox", "experiment")):
+        return "Tell us what happened in your house: digitalguardianwellness.org/community"
+    key = (pillar or "").strip().lower()
+    return _WILMA_SITE_CTAS.get(key, _WILMA_SITE_CTAS["reset"])
+
+
+def _wilma_finish_linkedin(body: str, pillar: str, topic: str, limit: int = 2000) -> str:
+    """Assemble a complete LinkedIn post: body + concrete detail + site CTA + tags.
+
+    Never truncates mid-sentence to fit — it drops whole trailing paragraphs
+    instead, so the completeness gate cannot reject a capped post.
+    """
+    tags = "#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips"
+    text = (body or "").strip()
+    if not _WILMA_DETAIL_RE.search(text):
+        text = f"{text}\n\n{_wilma_concrete_line(topic)}".strip()
+    cta = _wilma_site_cta(pillar, topic)
+    suffix = f"\n\n{cta}\n\n{tags}"
+    while len(text) + len(suffix) > limit and "\n\n" in text:
+        text = text.rsplit("\n\n", 1)[0].rstrip()
+    if len(text) + len(suffix) > limit:
+        # Last resort: keep complete sentences only.
+        sentences = re.split(r"(?<=[.!?])\s+", text)
+        while sentences and len(" ".join(sentences)) + len(suffix) > limit:
+            sentences.pop()
+        text = " ".join(sentences).strip()
+    return f"{text}{suffix}"
+
+
 
 
 def _generate_wilma_reflection(post_data: dict) -> str:
@@ -350,7 +456,9 @@ def _generate_wilma_reflection(post_data: dict) -> str:
     # day_42 shipped a 263-char stub while the log showed no failure.
     for attempt in range(1, 4):
         raw = _generate_text_ai_horde(
-            f"Topic: {topic}\nAudience: {audience}", max_tokens=512
+            f"Topic: {topic}\nAudience: {audience}",
+            max_tokens=512,
+            system_prompt=WILMA_REFLECTION_SYSTEM,
         )
         if not raw:
             # Hard failure (403 / no models / unhealthy) — already logged by
@@ -380,15 +488,7 @@ def _generate_wilma_reflection(post_data: dict) -> str:
         import openrouter_captions as _orc  # type: ignore[import-not-found]
 
         if _orc.configured():
-            system = (
-                "You are the lead strategist for Digital Guardian, writing as Wilma. "
-                "Mission: bridge children's online life and well-being. "
-                "Voice: empathetic, authoritative, research-backed, warm, direct — "
-                "never preachy, never guru lecture, never jargon. "
-                "End with one low-friction engagement question. "
-                "Finish every sentence. No AI-isms, no 'my take', no '[insert', "
-                "no placeholders, no self-correction notes."
-            )
+            system = WILMA_REFLECTION_SYSTEM
             for mdl in ("nvidia/nemotron-nano-9b-v2:free", "liquid/lfm-2.6b"):
                 try:
                     resp = requests.post(
@@ -528,6 +628,7 @@ def _try_resume_pending_wilma(state, platforms):
             - For LinkedIn: keep it longer and platform-native, but still avoid mid-thought cutoffs.
             Write a complete, polished post about the topic below. Finish every sentence. Do not trail off mid-thought.
             """
+            master_system += "\n" + WILMA_REFLECTION_SYSTEM
             reflection_attempts = 2
             master_reflection = ""
             for _ in range(reflection_attempts):
@@ -574,7 +675,10 @@ def _try_resume_pending_wilma(state, platforms):
             final_cap = clean_caption_formatting(tailored_cap) or ""
             final_cap = _enforce_wilma_persona(final_cap)
             if p == "linkedin":
-                final_cap += "\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips"
+                final_cap = _wilma_finish_linkedin(
+                    final_cap, post.get("pillar", ""), post.get("topic", ""),
+                    hard_total_limits[p],
+                )
             elif p == "bluesky":
                 final_cap = _strip_bluesky_cta(final_cap) + "\n\nWant to read more?... check out my LinkedIn"
             limit = hard_total_limits.get(p.lower(), 2000)
@@ -590,7 +694,10 @@ def _try_resume_pending_wilma(state, platforms):
                 print(f"  ⚠ Wilma {p} caption rejected ({reason}) — using deterministic")
                 final_cap = _enforce_wilma_persona(_deterministic_wilma_reflection(post.get("topic", "")))
                 if p == "linkedin":
-                    final_cap += "\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips"
+                    final_cap = _wilma_finish_linkedin(
+                        final_cap, post.get("pillar", ""), post.get("topic", ""),
+                        hard_total_limits[p],
+                    )
                 elif p == "bluesky":
                     final_cap = _strip_bluesky_cta(final_cap) + "\n\nWant to read more?... check out my LinkedIn"
 
@@ -1041,7 +1148,10 @@ def main():
                 final_cap = _enforce_wilma_persona(final_cap)
 
                 if p == "linkedin":
-                    final_cap += "\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips"
+                    final_cap = _wilma_finish_linkedin(
+                        final_cap, post_data.get("pillar", ""), post_data.get("topic", ""),
+                        hard_total_limits[p],
+                    )
                 elif p == "bluesky":
                     final_cap = _strip_bluesky_cta(final_cap) + "\n\nWant to read more?... check out my LinkedIn"
 
@@ -1067,7 +1177,10 @@ def main():
                     src = _deterministic_wilma_reflection(post_data.get("topic", ""))
                     final_cap = _enforce_wilma_persona(src)
                     if p == "linkedin":
-                        final_cap += "\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips"
+                        final_cap = _wilma_finish_linkedin(
+                            final_cap, post_data.get("pillar", ""), post_data.get("topic", ""),
+                            hard_total_limits[p],
+                        )
                     elif p == "bluesky":
                         final_cap = _strip_bluesky_cta(final_cap) + "\n\nWant to read more?... check out my LinkedIn"
 

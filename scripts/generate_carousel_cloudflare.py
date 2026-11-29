@@ -52,17 +52,11 @@ def _font(size: int, serif: bool = False, bold: bool = False):
 
 
 def _cf_background(prompt: str, account_id: str, token: str) -> Image.Image:
-    url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{CLOUDFLARE_MODEL}"
-    r = requests.post(url, headers={"Authorization": f"Bearer {token}"},
-                      json={"prompt": prompt}, timeout=120)
-    r.raise_for_status()
-    if "image" in r.headers.get("content-type", ""):
-        raw = r.content
-    else:
-        raw = base64.b64decode(r.json().get("result", {}).get("image", ""))
-    if not raw:
-        raise RuntimeError("Cloudflare returned no image payload")
-    return Image.open(io.BytesIO(raw)).convert("RGB")
+    try:
+        from cloudflare_image_utils import cf_background
+    except ImportError:
+        from scripts.cloudflare_image_utils import cf_background
+    return cf_background(prompt, account_id, token)
 
 
 def _render_slide(bg: Image.Image, text: str, idx: int, footer: str, is_cta: bool) -> Image.Image:
