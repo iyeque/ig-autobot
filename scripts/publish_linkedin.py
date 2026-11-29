@@ -201,8 +201,9 @@ def publish_to_linkedin_rest():
     import json as _json
     with open(state_path, "r", encoding="utf-8") as f:
         _state = _json.load(f)
-    _active = _state.get("active_bundle", {})
-    caption = (_active.get("captions", {}).get("linkedin") or "").strip()
+    _active = _state.get("active_bundle") or {}
+    caption = (_active.get("captions") or {}).get("linkedin", "") or ""
+    caption = caption.strip() if isinstance(caption, str) else ""
     if not caption:
         # Fallback to caption.txt only if state.json has no linkedin caption
         caption_path = os.path.join(state_dir, "caption.txt")
