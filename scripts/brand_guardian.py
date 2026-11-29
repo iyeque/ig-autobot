@@ -90,6 +90,11 @@ AGENT_LEAK_PATTERNS = [
     r"notes?\s*(?:&|and)\s*justification",
     r"character\s+count\s*:",
     r"kept\s+it\s+under\s+\d+\s+character",
+    # Agent brief scaffolding leaked by caption models (post 374 shipped both)
+    r"^\s*master\s+reflection\s*:",
+    r"your\s+workflow\s+process",
+    r"^\s*phase\s+\d+\s*:",
+    r"would\s+you\s+stop\s+scrolling",
     # Structured agent output / option menus are production scaffolding, not copy.
     r"```(?:json)?\b",
     r"^\s*here\s+are\s+(?:three|two|four|five|\d+)\s+options",

@@ -12,6 +12,21 @@ import bot  # noqa: E402
 import openrouter_captions as orc  # noqa: E402
 import generate_carousel_from_bundle as gcb  # noqa: E402
 import publish_linkedin as pl  # noqa: E402
+from scripts.brand_guardian import has_agent_leak, AGENT_LEAK_PATTERNS  # noqa: E402
+
+
+class LeakGateTest(unittest.TestCase):
+    def test_agent_brief_leaks_are_blocked(self):
+        bad = (
+            'Enough Is a Decision, Not an Amount\nMaster reflection: We treat "enough"... '
+            '🔄 Your Workflow Process\n\nPhase 1: Audience, Goal & Voice Audit'
+        )
+        self.assertTrue(has_agent_leak(bad, AGENT_LEAK_PATTERNS))
+
+    def test_linkedin_workflow_passes_cloudflare_secrets(self):
+        wf = (ROOT / ".github" / "workflows" / "master_linkedin_carousel.yml").read_text(encoding="utf-8")
+        self.assertIn("CLOUDFLARE_ACCOUNT_ID", wf)
+        self.assertIn("CLOUDFLARE_API_TOKEN", wf)
 
 
 class LinkedInCarouselPayloadTest(unittest.TestCase):
