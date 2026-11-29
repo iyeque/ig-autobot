@@ -13,6 +13,34 @@ from pathlib import Path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from bot import generate_carousel, generate_wilma_carousel, _build_carousel_narrative
 
+
+def _carousel_manifest_usable(path: Path, state_dir: Path, post_id: str) -> bool:
+    """A cached manifest is reusable only if it belongs to this post and its
+    slide files still exist. Publishers delete carousel/ after posting, so a
+    stale list-format manifest otherwise makes later runs fall back to a
+    single image with missing slides."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    if isinstance(data, dict):
+        if str(data.get("post_id", "")) != str(post_id):
+            return False
+        raw_slides = data.get("slides") or []
+        slides = [s.get("path", "") if isinstance(s, dict) else str(s) for s in raw_slides]
+    elif isinstance(data, list):
+        slides = [str(s) for s in data]
+    else:
+        return False
+    if len(slides) != 5 or not all(slides):
+        return False
+    for src in slides:
+        candidates = [Path(src), state_dir / src]
+        if not any(c.exists() for c in candidates):
+            return False
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--state_path", default="state.json")
@@ -61,12 +89,14 @@ def main():
 
     post_id = active.get("post_id", "unknown")
 
-    # Guard: skip if carousel.json already exists for this bundle
+    # Guard: skip only if carousel.json is current AND its slide files exist.
     state_dir = state_path.parent if state_path.parent != Path(".") else Path(".")
     carousel_json = state_dir / "carousel.json"
-    if carousel_json.exists():
+    if carousel_json.exists() and _carousel_manifest_usable(carousel_json, state_dir, post_id):
         print(f"⏭️ carousel.json already exists for {post_id}. Skipping generation.")
         sys.exit(0)
+    if carousel_json.exists():
+        print("♻️ Stale carousel manifest (wrong post or missing slides) — regenerating.")
 
     # Derive topic from the bundle's caption text if topic/caption_prompt
     # fields are missing — this ensures slides match the actual post content.

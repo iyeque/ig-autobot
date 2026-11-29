@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -9,6 +10,30 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import bot  # noqa: E402
 import openrouter_captions as orc  # noqa: E402
+import generate_carousel_from_bundle as gcb  # noqa: E402
+
+
+class CarouselManifestTest(unittest.TestCase):
+    def test_stale_manifest_with_missing_slides_is_not_reusable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            manifest = base / "carousel.json"
+            manifest.write_text('["carousel/slide_1.jpg", "carousel/slide_2.jpg", "carousel/slide_3.jpg", "carousel/slide_4.jpg", "carousel/slide_5.jpg"]')
+            self.assertFalse(gcb._carousel_manifest_usable(manifest, base, "375"))
+
+    def test_current_manifest_with_existing_slides_is_reusable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "carousel").mkdir()
+            paths = []
+            for i in range(1, 6):
+                p = base / "carousel" / f"slide_{i}.jpg"
+                p.write_bytes(b"slide")
+                paths.append({"path": f"carousel/slide_{i}.jpg", "caption": "line"})
+            manifest = base / "carousel.json"
+            manifest.write_text(__import__("json").dumps({"post_id": "375", "slides": paths}))
+            self.assertTrue(gcb._carousel_manifest_usable(manifest, base, "375"))
+            self.assertFalse(gcb._carousel_manifest_usable(manifest, base, "376"))
 
 
 class CarouselClosureTest(unittest.TestCase):
