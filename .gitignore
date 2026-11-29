@@ -28,6 +28,9 @@ caption.txt
 output.jpg
 used_stubs.json
 
+# HyperFrames audio is copied next to each composition at render time only.
+hyperframes/compositions/bundle-*.mp3
+
 # Allow images and reels to be committed for GitHub Pages
 !images/
 !reels/

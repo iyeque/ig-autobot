@@ -143,6 +143,9 @@
 </head>
 <body>
   <div id="root" data-composition-id="{{ composition_name }}" data-start="0" data-width="1080" data-height="1920" data-duration="{{ duration_s }}" data-fps="30">
+    {% if audio_path %}
+    <audio id="bg-audio" data-start="0" data-duration="{{ duration_s }}" data-track-index="2" data-volume="0.6" src="{{ audio_path }}" muted playsinline></audio>
+    {% endif %}
     <div class="bg-image" id="bg"></div>
     <div class="bg-veil"></div>
     <div class="bg-shape"></div>

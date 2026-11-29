@@ -65,12 +65,43 @@ def choose_template(pillar: str, override: str | None = None) -> str:
     return PILLAR_TEMPLATE.get(key, "hook-machine")
 
 
-def resolve_audio_path(raw: str | None) -> str | None:
-    if not raw:
-        return None
-    path = Path(raw)
-    if path.exists():
-        return str(path.resolve())
+def choose_clean_image(image_rel: str, base: Path | None = None) -> str:
+    """Use the text-free source photo for motion graphics.
+
+    The post image has the quote baked into it (plus the publisher logo);
+    animating caption text on top of that produces two layers of the same
+    words. The renderer writes a sibling ``*_clean.jpg`` without typography.
+    """
+    if not image_rel:
+        return image_rel
+    base = base or REPO_ROOT
+    path = Path(image_rel)
+    clean_sibling = path.with_name(f"{path.stem}_clean{path.suffix}")
+    if (base / clean_sibling).exists():
+        return str(clean_sibling).replace("\\", "/")
+    return image_rel
+
+
+def resolve_audio_path(raw: str | None, post_id: str | int | None = None) -> str | None:
+    """Pick a real audio file for the reel.
+
+    Explicit path wins. Otherwise use a royalty-free track from audio/,
+    rotating by post_id so consecutive reels are not identical. The
+    pillar templates only embed audio when this resolves to an existing file.
+    """
+    if raw:
+        path = Path(raw)
+        if path.exists():
+            return str(path.resolve())
+    audio_dir = REPO_ROOT / "audio"
+    if audio_dir.is_dir():
+        tracks = sorted(p for p in audio_dir.glob("*.mp3") if p.stat().st_size > 1000)
+        if tracks:
+            index = int(post_id) if str(post_id).isdigit() else 0
+            return str(tracks[index % len(tracks)].resolve())
+    local_reel_audio = REPO_ROOT / "reel_audio.mp3"
+    if local_reel_audio.exists() and local_reel_audio.stat().st_size > 1000:
+        return str(local_reel_audio.resolve())
     return None
 
 
@@ -382,10 +413,15 @@ def main():
 
     pillar = args.pillar or active.get("pillar") or ""
     topic = args.topic or active.get("topic") or ""
-    image_rel = args.image or active.get("image") or active.get("story") or ""
+    raw_image_rel = args.image or active.get("image_clean") or active.get("image") or active.get("story") or ""
+    image_rel = choose_clean_image(raw_image_rel)
     image_path = REPO_ROOT / image_rel if image_rel else None
     if not image_path or not image_path.exists():
-        raise SystemExit(f"Image not found for bundle {args.post_id}: {image_rel}")
+        # Fall back to the post image if the clean sibling is unavailable.
+        image_rel = raw_image_rel
+        image_path = REPO_ROOT / image_rel if image_rel else None
+    if not image_path or not image_path.exists():
+        raise SystemExit(f"Image not found for bundle {args.post_id}: {raw_image_rel}")
 
     captions = active.get("captions") or {}
     caption_text = clean_reel_caption(
@@ -394,12 +430,18 @@ def main():
     if not caption_text:
         raise SystemExit(f"No caption available for bundle {args.post_id}")
 
+    # Always refresh the composition asset: an earlier run may have copied the
+    # text-baked post image into this path, and the cached file would silently
+    # keep the double-text bug.
     target_image_rel = f"bundle-{args.post_id}.jpg"
     target_image_path = COMPOSITIONS_DIR / f"bundle-{args.post_id}.jpg"
-    if not target_image_path.exists():
-        target_image_path.write_bytes(image_path.read_bytes())
+    target_image_path.write_bytes(image_path.read_bytes())
 
-    audio_path = resolve_audio_path(args.audio)
+    audio_path = resolve_audio_path(args.audio, args.post_id)
+    template_audio_rel = ""
+    if audio_path:
+        template_audio_rel = f"bundle-{args.post_id}{Path(audio_path).suffix}"
+        (COMPOSITIONS_DIR / template_audio_rel).write_bytes(Path(audio_path).read_bytes())
     template_used = choose_template(pillar, args.template)
 
     out = generate_composition(
@@ -409,7 +451,7 @@ def main():
         pillar=pillar,
         topic=topic,
         duration_s=args.duration_s,
-        audio_path=audio_path,
+        audio_path=template_audio_rel,
         template_override=args.template,
         brand_name=args.brand_name,
         brand_handle=args.brand_handle,
