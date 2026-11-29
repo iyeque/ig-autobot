@@ -18,9 +18,31 @@ state_path = os.path.join(project_root, 'state.json')
 with open(state_path) as f:
     state = json.load(f)
 
-active = state.get('active_bundle', {})
+
+def _latest_bundle(s: dict) -> dict:
+    """Resolve a bundle when the standard publisher consumed active_bundle.
+
+    Carousel runs reuse the most recent posted bundle; the main publisher
+    deliberately leaves active_bundle empty after consumption, so requiring
+    it here made every manual LinkedIn carousel run fail with brand_failed.
+    """
+    active = s.get("active_bundle") or {}
+    if active:
+        return active
+    queue = s.get("content_queue") or []
+    if queue:
+        return queue[-1]
+    posted = s.get("posted_bundle_content") or {}
+    if posted:
+        keys = [k for k in posted if str(k).isdigit()]
+        if keys:
+            return posted[max(keys, key=lambda k: int(k))] or {}
+    return {}
+
+
+active = _latest_bundle(state)
 if not active:
-    sys.exit("No active_bundle in state.json")
+    sys.exit("No active or posted bundle in state.json")
 
 # Resolve source image: prefer clean, but also check disk for clean fallback
 image_rel = active.get("image_clean") or active.get("image")
