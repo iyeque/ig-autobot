@@ -1969,6 +1969,16 @@ def _carousel_narrative_ok(narrative: dict) -> bool:
     for line in list(narrative.get("slides") or []) + [narrative.get("post_caption") or ""]:
         if has_agent_leak(str(line)):
             return False
+    slides = [str(s).strip() for s in (narrative.get("slides") or [])]
+    if len(slides) == 5:
+        import difflib
+        import re as _re
+        s4, s5 = slides[3].lower(), slides[4].lower()
+        # Slide 5 is a callback closure, not a second instruction or a CTA.
+        if _re.match(r"^(pick|start|try|save|comment|share|choose|swipe)\b", s5):
+            return False
+        if difflib.SequenceMatcher(None, s4, s5).ratio() > 0.6:
+            return False
     return True
 
 
@@ -2061,7 +2071,7 @@ def _build_carousel_narrative(pillar: str, topic: str, style: str = "dark") -> d
     """
     Build a structured carousel narrative from pillar/topic.
     Returns dict with:
-      - slides: list of 5 slide texts [hook, context, truth, action, footer]
+      - slides: list of 5 slide texts [hook, context, truth, action, closure]
       - post_caption: combined narrative string for the post body
     Style presets:
       - "dark"   → main carousel (concise, bold, sans-serif)
@@ -2105,7 +2115,10 @@ def _build_carousel_narrative(pillar: str, topic: str, style: str = "dark") -> d
         f"You are a social-media editor for {voice}\n"
         "Write 5 short carousel slides plus one short editorial post caption.\n"
         "Each slide must do different narrative work: provocative opener, "
-        "assumption challenge, unspoken truth, counterintuitive action, footer.\n"
+        "assumption challenge, unspoken truth, counterintuitive action, callback "
+        "closure that resolves the opener. Slide 5 is the payoff, NOT another "
+        "instruction and not a CTA: never repeat slide 4 or start with Pick, "
+        "Start, Try, Save, Comment or Share.\n"
         "The caption is 2-3 short paragraphs (70-110 words), not a recap: open "
         "with the sharpest version of the hook, develop the tension the slides only "
         "name, close with one specific question. Match the quiet, intentional "
@@ -2197,12 +2210,21 @@ def _build_carousel_narrative(pillar: str, topic: str, style: str = "dark") -> d
         ]
         _DARK_OPENERS_IDX = int(hashlib.md5(t.encode()).hexdigest(), 16) % len(_DARK_SLIDE_OPENERS)
         opener = _DARK_SLIDE_OPENERS[_DARK_OPENERS_IDX]
+        # Slide 5 resolves the opener instead of repeating slide 4's action.
+        _DARK_CLOSURES = [
+            "The cost was never the minutes. It was the attention.",
+            "It was never the device. It was what the device replaced.",
+            "The rule was never the point. The conversation was.",
+            "What changed wasn't the hours. It was the attention.",
+            "The noise was never outside. It was our permission for it.",
+        ]
+        closure = _DARK_CLOSURES[_DARK_OPENERS_IDX]
         slides = [
             opener,
             "We optimize for the wrong thing and call it discipline.",
             "Depth needs time, silence, and the luxury of boredom.",
             "Pick one thing today and let the rest wait.",
-            "Pick one input and start this week.",
+            closure,
         ]
         post_caption = (
             f"{topic_clean}\n\n"
@@ -2233,7 +2255,7 @@ def generate_carousel(pillar: str, topic: str, timestamp: str, footer_text: str 
     - Slide 2 = quick context/lens
     - Slide 3 = reframe or pivot
     - Slide 4 = actionable system/framework
-    - Slide 5 = CTA / announcement
+    - Slide 5 = callback closure that resolves the hook (not a second CTA)
     Returns list of 5 image paths.
     """
     try:
