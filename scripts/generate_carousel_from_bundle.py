@@ -35,7 +35,7 @@ def _carousel_manifest_usable(path: Path, state_dir: Path, post_id: str) -> bool
     if len(slides) != 5 or not all(slides):
         return False
     for src in slides:
-        candidates = [Path(src), state_dir / src]
+        candidates = [Path(src)] if os.path.isabs(src) else [state_dir / src]
         if not any(c.exists() for c in candidates):
             return False
     return True
