@@ -11,6 +11,21 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import bot  # noqa: E402
 import openrouter_captions as orc  # noqa: E402
 import generate_carousel_from_bundle as gcb  # noqa: E402
+import publish_linkedin as pl  # noqa: E402
+
+
+class LinkedInCarouselPayloadTest(unittest.TestCase):
+    def test_multiimage_uses_id_not_image(self):
+        with patch.object(pl, "upload_images_batch", return_value=[f"urn:li:image:{i}" for i in range(5)]), \
+             patch.object(pl.requests, "post") as post:
+            post.return_value.status_code = 201
+            post.return_value.json.return_value = {"id": "post"}
+            pl.publish_carousel_linkedin(["a.jpg"] * 5, "caption", "urn:li:author:x", "tok")
+        payload = post.call_args.kwargs["json"]
+        images = payload["content"]["multiImage"]["images"]
+        self.assertEqual(len(images), 5)
+        self.assertEqual(images[0]["id"], "urn:li:image:0")
+        self.assertNotIn("image", images[0])
 
 
 class CarouselManifestTest(unittest.TestCase):

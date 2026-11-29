@@ -126,8 +126,8 @@ def publish_carousel_linkedin(image_paths, caption, author_urn, access_token):
         "content": {
             "multiImage": {
                 "images": [
-                    {"image": {"uploadImage": {"image": {"urn": urn}}}}
-                    for urn in urns
+                    {"id": urn, "altText": f"Carousel slide {idx}"}
+                    for idx, urn in enumerate(urns, start=1)
                 ]
             }
         },
