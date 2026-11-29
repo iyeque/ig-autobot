@@ -421,7 +421,30 @@ def prepare():
     # Note: carousel.json is NOT in the stale list above — it's preserved
     # for the carousel loading logic below. The carousel/ dir is still cleaned.
     carousel_dir = os.path.join(state_dir, "carousel")
-    if os.path.isdir(carousel_dir):
+    # A cached carousel.json can point at carousel/slide_N.jpg. Deleting the
+    # directory here would destroy the very files the copy step needs, so
+    # keep it when the manifest references paths inside it.
+    _preserve_carousel_dir = False
+    _cj = os.path.join(state_dir, "carousel.json")
+    if os.path.exists(_cj):
+        try:
+            with open(_cj, "r", encoding="utf-8") as f:
+                _raw = json.load(f)
+            if isinstance(_raw, dict):
+                _paths = [s.get("path", "") for s in (_raw.get("slides") or []) if isinstance(s, dict)]
+            elif isinstance(_raw, list):
+                _paths = [str(p) for p in _raw]
+            else:
+                _paths = []
+            _dir_norm = os.path.normpath(carousel_dir) + os.sep
+            _preserve_carousel_dir = any(
+                not os.path.isabs(p)
+                and os.path.normpath(os.path.join(state_dir, p)).startswith(_dir_norm)
+                for p in _paths
+            )
+        except Exception:
+            _preserve_carousel_dir = False
+    if os.path.isdir(carousel_dir) and not _preserve_carousel_dir:
         shutil.rmtree(carousel_dir, ignore_errors=True)
         print("Removed stale carousel/")
 
@@ -667,7 +690,8 @@ def prepare():
                     candidates.append(src)
             resolved = next((c for c in candidates if os.path.exists(c)), None)
             if resolved:
-                shutil.copy(resolved, target_path)
+                if os.path.normpath(resolved) != os.path.normpath(target_path):
+                    shutil.copy(resolved, target_path)
                 prepared_paths.append(target_path)
             else:
                 print(f"Warning: Carousel slide {idx} ({src}) not found.")
