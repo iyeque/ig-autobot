@@ -30,8 +30,7 @@
       flex-direction: column;
     }
     .frame {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -40,6 +39,12 @@
       gap: 18px;
       opacity: 0;
       transform: scale(0.9);
+      background: linear-gradient(180deg, rgba(15,23,42,0.78), rgba(15,23,42,0.52));
+      border-radius: 18px;
+      color: #ffffff;
+      text-shadow: 0 4px 14px rgba(0,0,0,0.6);
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
     }
     .badge-row {
       display: flex;
@@ -130,12 +135,12 @@
       position: absolute; inset: 0;
       background-image: url("bundle-376.jpg");
       background-size: cover; background-position: center;
-      filter: brightness(0.62) saturate(1.15);
+      filter: brightness(0.85) saturate(1.2);
       z-index: 0;
     }
     .bg-veil {
       position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(254,242,242,.70), rgba(254,243,199,.78));
+      background: linear-gradient(180deg, rgba(15,23,42,0.52), rgba(15,23,42,0.40));
       z-index: 1;
     }
     .progress-bar {
