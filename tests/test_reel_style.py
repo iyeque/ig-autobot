@@ -3,7 +3,7 @@ import pathlib
 TEMPLATES = pathlib.Path(__file__).resolve().parent.parent / "hyperframes" / "compositions" / "templates"
 
 
-class ReelStyleTest:
+class TestReelStyle:
     def test_educational_save_veil_is_dark_not_light(self):
         html = (TEMPLATES / "educational-save.html").read_text(encoding="utf-8")
         assert "brightness(0.85)" in html
