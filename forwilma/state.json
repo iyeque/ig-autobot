@@ -1,5 +1,5 @@
 {
-    "current_day_index": 25,
+    "current_day_index": 26,
     "history": [
         {
             "day": 1,
@@ -440,9 +440,35 @@
             "day": 25,
             "timestamp": "2026-12-03T13:42:54.103324",
             "image": "images/day25_20261203_134122.jpg"
+        },
+        {
+            "day": 26,
+            "timestamp": "2026-12-04T19:51:24.824881",
+            "image": "images/day26_20261204_195015.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_26_c1",
+            "timestamp": "20261204_195015",
+            "image": "images/day26_20261204_195015.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "Building Guardd while my 2-year-old daughter learned to walk: the parallel.\n\nThis is the part I wish someone had told me earlier.\n\nEvery family has a version of this story. The moment you realise the rule you made was about your own anxiety, not their behaviour. The moment you see that the screen was just the loudest symptom.\n\nWe started asking different questions. Not \"how much screen time?\" but \"what are we not doing because of it?\" The answers were uncomfortable and useful.\n\nProgress was not linear. Some weeks were better than others. But the direction mattered more than the pace.\n\nWhat question would you ask your family tonight?\n\nThis is why we are building the browser extension and desktop app \u2014 boundaries that live where the distraction does. Free tools and field notes: digitalguardianwellness.org\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "Building Guardd while my 2-year-old daughter learned to walk: the parallel.\n\nThis is the part I wish someone had told me earlier.\n\nEvery family has a version of this story. The moment you realise the rule you made was about your own anxiety, not their behaviour. The moment you see that the screen was just the loudest symptom.\n\nWe started asking different questions. Not \"how much screen time?\" but \"what are we not doing because of it?\" The answers were uncomfortable and useful.\n\nProgress was not linear. Some weeks were better than others. But the direction mattered more than the pace.\n\nWhat question would you ask your family tonight?\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "Last Tuesday morning at 7:14 a.m., I stood in my kitchen with a cup of cold coffee, watching my two-year-old daughter take her third wobbly step toward the dog\u2019s chew toy. She stumbled, caught herself on the cabinet handle, then tried again\u2014this time making it all the way to the living room rug. Around the same time, I was debugging a firewall rule that kept dropping legitimate traffic, and I realized both of us were learning to move forward one unsteady attempt at a time. The mechanism wasn\u2019t about avoiding failure but building feedback loops: every time she fell, she adjusted her balance; every time our system flagged a false positive, I refined the logic. Tonight, when your child protests something new, try naming one thing they did well before offering help. What small thing have you tried recently that felt shaky at first but kept going anyway?",
+            "platforms_posted": [],
+            "type": "TOFU",
+            "pillar": "Builder",
+            "topic": "Building Guardd while my toddler learned to walk: the parallel",
+            "audience": "All",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -611,7 +637,7 @@
             "day_25_c1"
         ]
     },
-    "last_topic": "When I told my team I was building a screen-time app, they laughed",
+    "last_topic": "Building Guardd while my toddler learned to walk: the parallel",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
