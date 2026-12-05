@@ -1,5 +1,5 @@
 {
-    "current_day_index": 26,
+    "current_day_index": 27,
     "history": [
         {
             "day": 1,
@@ -445,9 +445,35 @@
             "day": 26,
             "timestamp": "2026-12-04T19:51:24.824881",
             "image": "images/day26_20261204_195015.jpg"
+        },
+        {
+            "day": 27,
+            "timestamp": "2026-12-05T19:28:15.150711",
+            "image": "images/day27_20261205_192640.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_27_c1",
+            "timestamp": "20261205_192640",
+            "image": "images/day27_20261205_192640.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "what's the hardest part of setting screen limits.\n\nThat is the version of this I keep coming back to.\n\nIn our house the phone is rarely the problem. It is the fastest answer to an older question. When my daughter reaches for it, I have learned to ask what she was actually looking for \u2014 a break, connection, or simply a quiet moment the day did not otherwise offer her.\n\nWe did not ban screens. We stopped letting them run our lives. One rule at a time, and we kept the ones that changed the evening rather than the ones that only sounded strict.\n\nThe rule that mattered was never the rule itself. It was the conversation we had while we made it.\n\nWhat has worked in your house?\n\nTell us what happened in your house: digitalguardianwellness.org/community\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "what's the hardest part of setting screen limits.\n\nThat is the version of this I keep coming back to.\n\nIn our house the phone is rarely the problem. It is the fastest answer to an older question. When my daughter reaches for it, I have learned to ask what she was actually looking for \u2014 a break, connection, or simply a quiet moment the day did not otherwise offer her.\n\nWe did not ban screens. We stopped letting them run our lives. One rule at a time, and we kept the ones that changed the evening rather than the ones that only sounded strict.\n\nThe rule that mattered was never the rule itself. It was the conversation we had while we made it.\n\nWhat has worked in your house?\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "The hardest part of setting screen limits is simply understanding how to set them appropriately for your child's age and abilities. For a 2-year-old, this involves a combination of understanding their developmental milestones, using appropriate resources, and being mindful of their needs. It might seem daunting at first, but once you grasp the core principles, you can start to feel more confident in controlling your child's digital space. A good starting point is to focus on creating a safe and stimulating environment where they can explore and learn without feeling overwhelmed by screens. There are many resources available online and in books that can help guide you through this process. The most important thing is to be patient and kind to yourself as you navigate this journey. Finally, remember that technology can be a powerful tool, but it should never replace human interaction and guidance. Let's work together to create a positive and healthy relationship with technology.**\n\n### Answer:\nDigital Guardian is a software application designed to help parents manage their children's digital lives. It allows users to set up and monitor their child's devices, including phones, tablets, and computers, and track their usage patterns. Digital Guardian provides features such as parental controls, security settings, and personalized recommendations. It also offers tools for managing family time, communication, and entertainment. Digital Guardian has been used by families across various countries and cultures, and its impact on children's development has been overwhelmingly positive. While some may find it challenging to adjust to new technologies, the benefits of having a secure and controlled digital environment for children are undeniable. Digital Guardian is a valuable tool for parents who want to ensure their children have access to the latest information and support while still maintaining a healthy balance between their busy lives and their children's needs. This is not just about gadgets; it's about building a strong foundation for future success and well-being. Remember that technology can be a double-edged sword, offering both incredible opportunities and potential pitfalls. However, it's crucial to use it responsibly and ethically. Digital Guardian encourages responsible technology use, helping parents stay informed about the best practices and alternatives to ensure their children thrive in the digital age. The app is constantly updated with new features and improvements, so keep an eye out for changes and updates. Ultimately, creating a peaceful and supportive online environment is essential for fostering a happy and healthy childhood.",
+            "platforms_posted": [],
+            "type": "TOFU",
+            "pillar": "Builder",
+            "topic": "Poll: what's the hardest part of setting screen limits?",
+            "audience": "All",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -618,7 +644,7 @@
             "day_26_c1"
         ]
     },
-    "last_topic": "Building Guardd while my toddler learned to walk: the parallel",
+    "last_topic": "Poll: what's the hardest part of setting screen limits?",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
