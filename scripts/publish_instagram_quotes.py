@@ -14,7 +14,7 @@ import re
 import hashlib
 import requests
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
@@ -260,9 +260,18 @@ def main():
         image_path = generate_quote_image(quote_text, quote.get("title", ""))
     caption = generate_quote_caption(quote_text, quote.get("title", ""))
 
+    state["pending_fb"] = {
+        "quote_id": quote["id"],
+        "title": quote.get("title", ""),
+        "image": IMAGE_OUT.as_posix(),
+        "caption": caption,
+        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+    }
+
     if args.generate_only:
+        save_quotes_state(state)
+        print(f"✓ Pending Facebook feed payload written for quote {quote['id']}")
         print(f"✓ Generated image: {image_path}")
-        print(f"✓ Quote ID {quote['id']} ready for publishing")
         sys.exit(0)
 
     # Reuse main Instagram uploader so hosted-url fallback works

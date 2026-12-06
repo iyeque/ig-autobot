@@ -40,11 +40,19 @@
       width: 92%; max-width: 960px;
       padding: 28px;
     }
+    .frame-panel {
+      position: absolute;
+      left: 7%; right: 7%; top: 16%; bottom: 16%;
+      z-index: 3;
+      background: var(--brand-bg);
+      border-radius: 18px;
+    }
     .beat {
       position: absolute;
-      left: 24px; right: 24px;
+      left: 9%; right: 9%;
       text-shadow: 0 4px 20px rgba(0,0,0,0.8);
       line-height: 1.2;
+      z-index: 4;
       will-change: transform, opacity;
     }
     .flash {
@@ -77,6 +85,8 @@
       align-items: center; justify-content: center;
       opacity: 0;
       gap: 20px;
+      padding: 40px;
+      background: linear-gradient(180deg, rgba(15,23,42,0.96), rgba(15,23,42,0.96));
     }
     .end-cta {
       font-size: 56px;
@@ -111,6 +121,7 @@
     {% endif %}
     <div class="bg-image" id="bg"></div>
     <div class="flash" id="flash"></div>
+    <div class="frame-panel" id="frame-panel"></div>
 
     <!-- Hook Frame: visible in first 1.5s -->
     <div class="hook-frame" id="hook">
@@ -138,8 +149,7 @@
         const tl = gsap.timeline({ paused: true });
 
         // 1. Hook frame (first 1.5s) — visible immediately, flash out
-        tl.set("#hook", { opacity: 1, scale: 1.05 }, 0);
-        tl.from("#hook", { opacity: 0, scale: 1.2, duration: 0.3, ease: "power3.out" }, 0);
+        tl.fromTo("#hook", { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1.05, duration: 0.3, ease: "power3.out" }, 0);
         tl.to("#hook", { opacity: 0, scale: 0.95, duration: 0.3, ease: "power2.in" }, 1.2);
 
         // 2. Background: continuous zoom + slight rotation

@@ -30,8 +30,7 @@
       flex-direction: column;
     }
     .frame {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -40,6 +39,12 @@
       gap: 18px;
       opacity: 0;
       transform: scale(0.9);
+      background: linear-gradient(180deg, rgba(15,23,42,0.78), rgba(15,23,42,0.52));
+      border-radius: 18px;
+      color: #ffffff;
+      text-shadow: 0 4px 14px rgba(0,0,0,0.6);
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
     }
     .badge-row {
       display: flex;
@@ -50,22 +55,24 @@
     .badge {
       background: var(--accent);
       color: #fff;
-      padding: 8px 22px;
+      padding: 10px 24px;
       border-radius: 50px;
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: 0.04em;
     }
-    .badge.b2 { background: var(--accent-2); }
+    .badge.b2 { background: var(--accent-2); color: var(--ink); }
     .badge.b3 { background: var(--accent-3); color: var(--ink); }
     .headline {
       font-size: 52px;
       font-weight: 900;
       text-align: center;
-      color: var(--ink);
+      color: #ffffff;
       text-transform: uppercase;
       line-height: 1.1;
       max-width: 92%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .highlight {
       background: var(--accent-2);
@@ -73,23 +80,23 @@
       border-radius: 4px;
     }
     .sub-text {
-      font-size: 26px;
+      font-size: 30px;
       font-weight: 600;
       text-align: center;
-      color: #44403c;
+      color: #E2E8F0;
       max-width: 85%;
       line-height: 1.4;
     }
     .stat-big {
-      font-size: 80px;
+      font-size: 96px;
       font-weight: 900;
-      color: var(--accent);
+      color: var(--accent-2);
       line-height: 1;
     }
     .stat-label {
-      font-size: 22px;
+      font-size: 28px;
       font-weight: 600;
-      color: #57534e;
+      color: #CBD5E1;
       text-align: center;
     }
     .end-save {
@@ -124,6 +131,18 @@
       font-weight: 700;
       letter-spacing: 0.1em;
     }
+    .bg-image {
+      position: absolute; inset: 0;
+      background-image: url("bundle-372.jpg");
+      background-size: cover; background-position: center;
+      filter: brightness(0.85) saturate(1.2);
+      z-index: 0;
+    }
+    .bg-veil {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(15,23,42,0.52), rgba(15,23,42,0.40));
+      z-index: 1;
+    }
     .progress-bar {
       position: absolute;
       top: 0; left: 0;
@@ -138,61 +157,51 @@
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.2em;
-      color: var(--ink);
-      opacity: 0.5;
+      color: #F8FAFC;
+      opacity: 0.75;
       z-index: 4;
     }
   </style>
 </head>
 <body>
   <div id="root" data-composition-id="bundle-372" data-start="0" data-width="1080" data-height="1920" data-duration="9" data-fps="30">
+
+    <audio id="bg-audio" data-start="0" data-duration="9" data-track-index="2" data-volume="0.6" src="bundle-372.mp3" muted playsinline></audio>
+
+    <div class="bg-image" id="bg"></div>
+    <div class="bg-veil"></div>
     <div class="progress-bar" id="progress"></div>
 
     <!-- Frames -->
-    
+
     <div class="frame frame-1" id="frame1">
-      
-      <div class="badge-row">
-        
-        <div class="badge b1">DIGITAL WELLNESS</div>
-        
-        <div class="badge b2">SCREEN TIME</div>
-        
-        <div class="badge b3">MENTAL HEALTH</div>
-        
-      </div>
-      
-      <div class="headline">```json { "instagrampost": { "visualconcept": "A high-contrast split</div>
-      
-      
+
+      <div class="headline">We wear 'busy' like a</div>
+
+
     </div>
-    
+
     <div class="frame frame-2" id="frame2">
-      
-      <div class="headline">screen Reel. Left side (Motion): A chaotic, fast-paced</div>
-      
-      <div class="sub-text">Save this for your next deep work session</div>
-      
-      
+
+      <div class="headline">badge of honor—a colorful calendar</div>
+
+
     </div>
-    
+
     <div class="frame frame-3" id="frame3">
-      
-      <div class="headline">montage of blurry city lights, rapid typing, coffee</div>
-      
-      
-      <div class="stat-big">4+</div>
-      <div class="stat-label">hours per day on screens</div>
-      
+
+      <div class="headline">full of meetings, a phone</div>
+
+
     </div>
-    
+
     <div class="frame frame-4" id="frame4">
-      
-      <div class="headline">cups piling up, and scrolling notifications. Right side</div>
-      
-      
+
+      <div class="headline">buzzing with notifications, and that</div>
+
+
     </div>
-    
+
 
     <!-- End Card: Save Trigger -->
     <div class="end-save" id="end">
@@ -209,23 +218,23 @@
         const tl = gsap.timeline({ paused: true });
 
         // Frames: fast elastic pops
-        
+
         tl.set("#frame1", { opacity: 0, scale: 0.85, y: 50 }, 0.8);
         tl.to("#frame1", { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "back.out(1.7)" }, 0.8);
         tl.to("#frame1", { opacity: 0, scale: 0.9, y: -30, duration: 0.2, ease: "power2.in" }, 2.2);
-        
+
         tl.set("#frame2", { opacity: 0, scale: 0.85, y: 50 }, 2.3);
         tl.to("#frame2", { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "back.out(1.7)" }, 2.3);
         tl.to("#frame2", { opacity: 0, scale: 0.9, y: -30, duration: 0.2, ease: "power2.in" }, 3.7);
-        
+
         tl.set("#frame3", { opacity: 0, scale: 0.85, y: 50 }, 3.8);
         tl.to("#frame3", { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "back.out(1.7)" }, 3.8);
         tl.to("#frame3", { opacity: 0, scale: 0.9, y: -30, duration: 0.2, ease: "power2.in" }, 5.2);
-        
+
         tl.set("#frame4", { opacity: 0, scale: 0.85, y: 50 }, 5.3);
         tl.to("#frame4", { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "back.out(1.7)" }, 5.3);
         tl.to("#frame4", { opacity: 0, scale: 0.9, y: -30, duration: 0.2, ease: "power2.in" }, 6.7);
-        
+
 
         // Progress bar
         tl.to("#progress", { width: "100%", duration: 9, ease: "none" }, 0);

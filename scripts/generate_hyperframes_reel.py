@@ -65,6 +65,18 @@ def choose_template(pillar: str, override: str | None = None) -> str:
     return PILLAR_TEMPLATE.get(key, "hook-machine")
 
 
+def _is_digital_wellness(topic: str, pillar: str) -> bool:
+    """True when the reel is about digital-wellness/screen-time, not a generic topic."""
+    text = f"{topic} {pillar}".lower()
+    keywords = (
+        "digital", "wellness", "well-being", "wellbeing", "screen time", "screen-time",
+        "mental health", "attention", "focus", "phone", "social media", "doomscroll",
+                "doom scrolling", "scrolling", "notification", "doom", "doomscroll",
+                "feedback loop", "screens",
+    )
+    return any(word in text for word in keywords)
+
+
 def choose_clean_image(image_rel: str, base: Path | None = None) -> str:
     """Use the text-free source photo for motion graphics.
 
@@ -228,6 +240,7 @@ def _prepare_bold_bright(post_id, image_rel_path, caption_text, topic, duration_
         "duration_s": duration_s,
         "slides": slides,
         "slide_timeline": slide_timeline,
+        "end_start": round(end_start, 2),
         "end_headline": "FOLLOW FOR MORE",
         "end_sub": "Save this for later",
         "brand_handle": brand_handle,
@@ -236,24 +249,20 @@ def _prepare_bold_bright(post_id, image_rel_path, caption_text, topic, duration_
     }
 
 
-def _prepare_educational_save(post_id, image_rel_path, caption_text, topic, duration_s,
+def _prepare_educational_save(post_id, image_rel_path, caption_text, topic, pillar, duration_s,
                               brand_name, brand_handle, audio_path):
-    """Educational save-bait: badges, highlighted keywords, progress bar, save CTA."""
+    """Educational save-bait: badges only for digital-wellness reels, progress bar, save CTA."""
     phrases = split_phrases(caption_text, max_words=5)[:4]
     if not phrases:
         phrases = [topic or "Did you know?"]
 
     badges_pool = ["DIGITAL WELLNESS", "SCREEN TIME", "MENTAL HEALTH", "PRODUCTIVITY"]
+    digital = _is_digital_wellness(topic, pillar)
     frames = []
     for i, text in enumerate(phrases):
         frame = {"headline": text}
-        if i == 0:
+        if i == 0 and digital:
             frame["badges"] = badges_pool[:3]
-        if i == 1:
-            frame["sub"] = "Save this for your next deep work session"
-        elif i == 2:
-            frame["stat"] = "4+"
-            frame["stat_label"] = "hours per day on screens"
         frames.append(frame)
 
     frame_timeline = []
@@ -307,13 +316,14 @@ def generate_composition(
         data = _prepare_bold_bright(post_id, image_rel_path, caption_text, topic,
                                    duration_s, brand_name, brand_handle, audio_path)
     elif template_name == "educational-save":
-        data = _prepare_educational_save(post_id, image_rel_path, caption_text, topic,
-                                         duration_s, brand_name, brand_handle, audio_path)
+        data = _prepare_educational_save(post_id, image_rel_path, caption_text, topic, pillar,
+                                           duration_s, brand_name, brand_handle, audio_path)
     else:
         data = _prepare_hook_machine(post_id, image_rel_path, caption_text, topic,
                                     duration_s, brand_name, brand_handle, audio_path)
 
     rendered = template.render(**data)
+    rendered = "\n".join(line.rstrip() for line in rendered.splitlines()) + "\n"
     output_path.write_text(rendered, encoding="utf-8")
     return output_path
 
