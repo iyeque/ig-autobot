@@ -1,5 +1,5 @@
 {
-    "current_day_index": 27,
+    "current_day_index": 28,
     "history": [
         {
             "day": 1,
@@ -450,9 +450,35 @@
             "day": 27,
             "timestamp": "2026-12-05T19:28:15.150711",
             "image": "images/day27_20261205_192640.jpg"
+        },
+        {
+            "day": 28,
+            "timestamp": "2026-12-06T19:28:25.335753",
+            "image": "images/day28_20261206_192723.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_28_c1",
+            "timestamp": "20261206_192723",
+            "image": "images/day28_20261206_192723.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "Why I still keep a notebook even though every part of my life runs on apps.\n\nThat is the version of this I keep coming back to.\n\nIn our house the phone is rarely the problem. It is the fastest answer to an older question. When my daughter reaches for it, I have learned to ask what she was actually looking for \u2014 a break, connection, or simply a quiet moment the day did not otherwise offer her.\n\nWe did not ban screens. We stopped letting them run our lives. One rule at a time, and we kept the ones that changed the evening rather than the ones that only sounded strict.\n\nThe rule that mattered was never the rule itself. It was the conversation we had while we made it.\n\nWhat has worked in your house?\n\nThis is why we are building the browser extension and desktop app \u2014 boundaries that live where the distraction does. Free tools and field notes: digitalguardianwellness.org\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "Why I still keep a notebook even though every part of my life runs on apps.\n\nThat is the version of this I keep coming back to.\n\nIn our house the phone is rarely the problem. It is the fastest answer to an older question. When my daughter reaches for it, I have learned to ask what she was actually looking for \u2014 a break, connection, or simply a quiet moment the day did not otherwise offer her.\n\nWe did not ban screens. We stopped letting them run our lives. One rule at a time, and we kept the ones that changed the evening rather than the ones that only sounded strict.\n\nThe rule that mattered was never the rule itself. It was the conversation we had while we made it.\n\nWhat has worked in your house?\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "Last Tuesday at 7:42 p.m., I was hunched over my kitchen table, sticky notes peeling off my laptop screen, when I realized I\u2019d rewritten the same password recovery steps three times that week. My phone buzzed with a notification about my daughter\u2019s daycare pickup time, and I thought, *Why am I scrolling through seventeen browser tabs when I have a pen in my hand?*  \n\nThe shift happened not because apps got worse, but because writing by hand forces my brain to slow down and connect ideas spatially. Typing feels like shouting into the void; handwriting is a conversation. Studies show that when we write by hand, we process information differently, building stronger neural pathways for recall and problem-solving. My notebook doesn\u2019t crash, lose data, or demand a password reset.  \n\nTonight, try this: Before bed, write down three things you\u2019ll need to remember tomorrow\u2014whether it\u2019s a work deadline or your child\u2019s favorite snack request. Keep it on your nightstand. You might find your mind sorts through the day\u2019s chaos more calmly when you see it all laid out in ink.  \n\nWhat\u2019s one task you could offload from your phone to paper tonight?",
+            "platforms_posted": [],
+            "type": "TOFU",
+            "pillar": "Builder",
+            "topic": "Why I still keep a notebook even though every part of my life runs on apps",
+            "audience": "All",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -625,7 +651,7 @@
             "day_27_c1"
         ]
     },
-    "last_topic": "Poll: what's the hardest part of setting screen limits?",
+    "last_topic": "Why I still keep a notebook even though every part of my life runs on apps",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
