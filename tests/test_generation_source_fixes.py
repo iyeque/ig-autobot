@@ -138,6 +138,22 @@ class CarouselManifestGuardTest(unittest.TestCase):
             )
             self.assertFalse((root / "carousel.json").exists())
 
+    def test_accepts_string_state_dir(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self._write_slide(root)
+            manifest = {
+                "post_id": "380",
+                "style": "dark",
+                "post_caption": "caption",
+                "slides": [{"path": "carousel/slide_1.jpg"}],
+            }
+            (root / "carousel.json").write_text(json.dumps(manifest), encoding="utf-8")
+            self.assertEqual(
+                prepare_assets._load_usable_carousel_manifest(str(root), {"post_id": "380"}),
+                ["carousel/slide_1.jpg"],
+            )
+
     def test_used_ids_round_trip(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

@@ -100,6 +100,7 @@ def _load_usable_carousel_manifest(state_dir: Path, active: dict) -> list[str]:
     republished last week's slides under today's caption. Remove them so
     the next run regenerates instead of silently repeating.
     """
+    state_dir = Path(state_dir)
     carousel_json = state_dir / "carousel.json"
     if not carousel_json.exists():
         return []
