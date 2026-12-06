@@ -1,4 +1,6 @@
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -11,6 +13,8 @@ import bot  # noqa: E402
 import agent_orchestrator as ao  # noqa: E402
 import generate_hyperframes_reel as hf  # noqa: E402
 import brand_guardian as bg  # noqa: E402
+import generate_carousel_from_bundle as gcfb  # noqa: E402
+import prepare_assets  # noqa: E402
 
 
 class PromptSanitizingTest(unittest.TestCase):
@@ -59,6 +63,88 @@ class ReflectionGateTest(unittest.TestCase):
             )
         self.assertEqual(reflection, good)
 
+    def test_persona_header_does_not_reject_clean_reflection(self):
+        reflection = (
+            "**(Professional Failure Expert - WP WIGMAN)**\n\n"
+            "I used to think more was the answer — more effort, more polish, "
+            "more proof that I had earned the right to be heard. But the quiet "
+            "choice keeps winning, the one I make without an audience, and it "
+            "outlasts every performance I could have staged."
+        )
+        ok, reason = bg.judge_source(reflection, use_llm=False)
+        self.assertTrue(ok, reason)
+
+    def test_persona_header_plus_leak_still_rejected(self):
+        reflection = (
+            "**(Professional Failure Expert - WP WIGMAN)**\n\n"
+            "Here are three options based on your guidelines:\n\n"
+            "Option 1: Busy is not progress.\n"
+            "Option 2: Play is productive.\n"
+        )
+        ok, reason = bg.judge_source(reflection, use_llm=False)
+        self.assertFalse(ok)
+        self.assertIn("contaminated", reason)
+
+
+class CarouselManifestGuardTest(unittest.TestCase):
+    def _write_slide(self, root: Path) -> None:
+        slide_dir = root / "carousel"
+        slide_dir.mkdir(exist_ok=True)
+        (slide_dir / "slide_1.jpg").write_bytes(b"x")
+
+    def test_accepts_matching_dict_manifest(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self._write_slide(root)
+            manifest = {
+                "post_id": "380",
+                "style": "dark",
+                "post_caption": "caption",
+                "slides": [{"path": "carousel/slide_1.jpg"}],
+            }
+            (root / "carousel.json").write_text(json.dumps(manifest), encoding="utf-8")
+            self.assertEqual(
+                prepare_assets._load_usable_carousel_manifest(root, {"post_id": "380"}),
+                ["carousel/slide_1.jpg"],
+            )
+
+    def test_rejects_legacy_list_format_manifest(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self._write_slide(root)
+            (root / "carousel.json").write_text(
+                json.dumps(["carousel/slide_1.jpg"]), encoding="utf-8"
+            )
+            self.assertEqual(
+                prepare_assets._load_usable_carousel_manifest(root, {"post_id": "380"}),
+                [],
+            )
+            self.assertFalse((root / "carousel.json").exists())
+
+    def test_rejects_manifest_for_another_post(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self._write_slide(root)
+            manifest = {
+                "post_id": "379",
+                "style": "dark",
+                "post_caption": "caption",
+                "slides": [{"path": "carousel/slide_1.jpg"}],
+            }
+            (root / "carousel.json").write_text(json.dumps(manifest), encoding="utf-8")
+            self.assertEqual(
+                prepare_assets._load_usable_carousel_manifest(root, {"post_id": "380"}),
+                [],
+            )
+            self.assertFalse((root / "carousel.json").exists())
+
+    def test_used_ids_round_trip(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self.assertEqual(gcfb._load_used_ids(root), set())
+            gcfb._mark_used(root, "379")
+            gcfb._mark_used(root, "380")
+            self.assertEqual(gcfb._load_used_ids(root), {"379", "380"})
 
 class CaptionLeakTest(unittest.TestCase):
     def test_fenced_json_returns_only_human_caption(self):
@@ -109,6 +195,56 @@ class CaptionLeakTest(unittest.TestCase):
         hits = bg.has_agent_leak('```json\n{"visualconcept": "x"}', bg.AGENT_LEAK_PATTERNS)
         self.assertTrue(hits)
 
+
+class CarouselFallbackTest(unittest.TestCase):
+    def test_skips_when_latest_post_already_caroused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            state = {
+                "posted_bundle_content": {
+                    "379": {
+                        "post_id": "379",
+                        "topic": "Old topic",
+                        "pillar": "General",
+                        "master_reflection": "Some reflection.",
+                        "captions": {},
+                    }
+                }
+            }
+            (root / "state.json").write_text(json.dumps(state), encoding="utf-8")
+            gcfb._mark_used(root, "379")
+
+            old_argv = sys.argv
+            sys.argv = [
+                "generate_carousel_from_bundle.py",
+                "--state_path",
+                str(root / "state.json"),
+            ]
+            try:
+                with (
+                    patch.object(
+                        gcfb,
+                        "generate_carousel",
+                        side_effect=AssertionError("should not generate a carousel"),
+                    ),
+                    patch.object(
+                        gcfb,
+                        "generate_wilma_carousel",
+                        side_effect=AssertionError("should not generate a carousel"),
+                    ),
+                    patch.object(
+                        gcfb,
+                        "_build_carousel_narrative",
+                        side_effect=AssertionError("should not build a narrative"),
+                    ),
+                ):
+                    with self.assertRaises(SystemExit) as cm:
+                        gcfb.main()
+            finally:
+                sys.argv = old_argv
+
+        self.assertEqual(cm.exception.code, 0)
+        self.assertFalse((root / "carousel.json").exists())
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

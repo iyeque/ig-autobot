@@ -30,6 +30,11 @@ jobs:
       - name: Pull latest
         run: git fetch origin && git reset --hard origin/master
 
+      - name: Clear stale carousel manifest
+        # Always regenerate for the current post; never reuse a manifest
+        # left by an earlier carousel run.
+        run: rm -f carousel.json carousel_hosted_urls.json && rm -rf carousel
+
       - name: Publish carousel (LinkedIn)
         env:
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}

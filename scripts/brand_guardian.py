@@ -339,6 +339,20 @@ def judge_caption(caption: str, platform: str, use_llm: bool = True) -> tuple[bo
     return True, "ok"
 
 
+def _strip_persona_header(text: str) -> str:
+    """Remove a leading '**(Role - Brand)**' metadata line.
+
+    The agent sometimes wraps its reflection in a persona header. That is
+    metadata, not source prose; stripping it lets the actual reflection be
+    judged instead of rejecting a clean source for a harmless header.
+    """
+    pattern = re.compile(
+        r"^\s*\**\s*\([^)]{0,120}(?:persona|expert|agent|generator|author)\b[^)]{0,120}\)?\**\s*",
+        re.IGNORECASE,
+    )
+    return pattern.sub("", text, count=1)
+
+
 def judge_source(master_reflection: str, use_llm: bool = True) -> tuple[bool, str]:
     """Judge a master_reflection — the source every caption is built from.
 
@@ -346,7 +360,7 @@ def judge_source(master_reflection: str, use_llm: bool = True) -> tuple[bool, st
     322 both shipped the agent's own reasoning as the reflection), so this
     runs at generation time, before anything is built from it.
     """
-    text = (master_reflection or "").strip()
+    text = _strip_persona_header((master_reflection or "").strip()).strip()
     if not text:
         return False, "empty master_reflection"
 

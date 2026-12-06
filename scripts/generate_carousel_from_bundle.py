@@ -41,6 +41,37 @@ def _carousel_manifest_usable(path: Path, state_dir: Path, post_id: str) -> bool
     return True
 
 
+def _post_number(value: str) -> int:
+    digits = "".join(ch for ch in str(value) if ch.isdigit())
+    return int(digits) if digits else 0
+
+
+def _load_used_ids(state_dir: Path) -> set[str]:
+    path = state_dir / "carousel_used_post_ids.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return set()
+    if isinstance(data, list):
+        return {str(x) for x in data if str(x).strip()}
+    return set()
+
+
+def _mark_used(state_dir: Path, post_id: str) -> None:
+    key = str(post_id)
+    used = _load_used_ids(state_dir)
+    if key in used:
+        return
+    used.add(key)
+    try:
+        (state_dir / "carousel_used_post_ids.json").write_text(
+            json.dumps(sorted(used, key=lambda v: (_post_number(v), v)), indent=2) + "\n",
+            encoding="utf-8",
+        )
+    except Exception as e:
+        print(f"⚠ Could not record carousel post id {key}: {e}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--state_path", default="state.json")
@@ -54,24 +85,32 @@ def main():
         sys.exit(1)
 
     state = json.loads(state_path.read_text(encoding="utf-8"))
+    state_dir = state_path.parent if state_path.parent != Path(".") else Path(".")
     active = state.get("active_bundle")
     if not active:
         queue = state.get("content_queue", [])
         if not queue:
-            # Fallback: most recently posted bundle. The carousel must not
-            # depend on gen/publish cycle timing — with daily generation the
-            # queue is usually empty by carousel day (Mon/Wed/Fri), which
-            # silently no-oped the whole flow. Every narrative is generated
-            # fresh, so the same topic still yields a new carousel.
+            # Fallback: most recently posted bundle, but only if it has not
+            # already been used for a carousel. Rehashing the latest post is
+            # how a carousel run produces "same slides, new caption" repeats.
             pbc = state.get("posted_bundle_content") or {}
             if pbc:
-                def _num(key):
-                    digits = "".join(ch for ch in str(key) if ch.isdigit())
-                    return int(digits) if digits else 0
-                latest_key = max(pbc.keys(), key=_num)
+                latest_key = max(pbc.keys(), key=_post_number)
                 latest = pbc[latest_key] or {}
+                latest_id = str(latest.get("post_id") or latest_key)
+                if latest_id in _load_used_ids(state_dir):
+                    print(f"⏭ Most recent post {latest_key} was already used for a carousel; not rehashing it.")
+                    print("   No new carousel source — the carousel run will skip.")
+                    # Remove any manifest so the publisher cannot fall back to it.
+                    carousel_json = state_dir / "carousel.json"
+                    if carousel_json.exists():
+                        try:
+                            carousel_json.unlink()
+                        except OSError:
+                            pass
+                    sys.exit(0)
                 active = {
-                    "post_id": latest.get("post_id") or latest_key,
+                    "post_id": latest_id,
                     "topic": latest.get("topic") or "",
                     "pillar": latest.get("pillar") or "General",
                     "master_reflection": latest.get("master_reflection") or "",
@@ -90,9 +129,9 @@ def main():
     post_id = active.get("post_id", "unknown")
 
     # Guard: skip only if carousel.json is current AND its slide files exist.
-    state_dir = state_path.parent if state_path.parent != Path(".") else Path(".")
     carousel_json = state_dir / "carousel.json"
     if carousel_json.exists() and _carousel_manifest_usable(carousel_json, state_dir, post_id):
+        _mark_used(state_dir, post_id)
         print(f"⏭️ carousel.json already exists for {post_id}. Skipping generation.")
         sys.exit(0)
     if carousel_json.exists():
@@ -189,6 +228,7 @@ def main():
     }
     carousel_json = state_dir / "carousel.json"
     carousel_json.write_text(json.dumps(carousel_data, indent=2), encoding="utf-8")
+    _mark_used(state_dir, post_id)
     print(f"✓ Wrote {len(slides)} slides to {carousel_json}")
     print("Slides:", [s["path"] for s in per_slide])
 

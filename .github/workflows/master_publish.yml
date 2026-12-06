@@ -30,6 +30,12 @@ jobs:
       - name: Pull latest
         run: git fetch origin && git reset --hard origin/master
 
+      - name: Clear stale carousel manifest
+        # A leftover carousel.json from a previous carousel run must never
+        # be picked up by the standard publisher; it would post last
+        # week's slides under today's caption.
+        run: rm -f carousel.json carousel_hosted_urls.json && rm -rf carousel
+
       - name: Enable IG Story for this post
         run: echo "post_amplifier" > post_story.flag
 

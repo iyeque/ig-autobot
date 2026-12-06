@@ -324,6 +324,10 @@ def publish_main(brand: dict, platforms: list[str] | None = None, day: int | Non
             if not run_step([sys.executable, "scripts/generate_carousel_from_bundle.py", "--state_path", "state.json"], REPO, "carousel"):
                 results[platform] = "carousel_failed"
                 continue
+            if not (REPO / "carousel.json").exists():
+                print("  ⏭ No new carousel source; skipping this carousel platform (no single-image fallback).")
+                results[platform] = "carousel_skipped"
+                continue
             # Mark active bundle as carousel so prepare_assets.py uses the
             # carousel post_caption (not the bundle's platform caption).
             state_file = os.path.join(REPO, "state.json")
