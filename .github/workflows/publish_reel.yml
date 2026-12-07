@@ -1,0 +1,45 @@
+name: Publish an Instagram Reel
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: 'Public MP4 URL (GitHub Pages)'
+        required: true
+        type: string
+      caption:
+        description: 'Instagram caption'
+        required: true
+        type: multiline
+      audio_name:
+        description: 'Instagram audio name (optional)'
+        required: false
+        default: 'Ambient Reflection'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Publish to Instagram
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          VIDEO_URL: ${{ inputs.video_url }}
+          CAPTION: ${{ inputs.caption }}
+          AUDIO_NAME: ${{ inputs.audio_name }}
+        run: |
+          python -c "import os, sys; sys.path.insert(0, os.path.join(os.getcwd(), 'scripts')); from publish import publish_reel_with_name; ok = publish_reel_with_name(os.environ['IG_USER_ID'], os.environ['VIDEO_URL'], os.environ['CAPTION'], os.environ.get('AUDIO_NAME', 'Ambient Reflection') or 'Ambient Reflection', os.environ['IG_ACCESS_TOKEN']); sys.exit(0 if ok else 1)"

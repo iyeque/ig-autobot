@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bundle-382-15s</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --cream: #fff7e8;
+      --accent: #f59e0b;
+      --muted: #cbd5e1;
+      --bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+    #root {
+      position: relative;
+      width: 100vw; height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .bg-image {
+      position: absolute; inset: 0;
+      background-image: url("bundle-382-15s.jpg");
+      background-size: cover;
+      background-position: center 42%;
+      filter: saturate(1.08) contrast(1.02);
+      z-index: 0;
+      will-change: transform;
+    }
+    .vignette {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 42%, rgba(15,23,42,0) 45%, rgba(15,23,42,0.28) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .scrim-bottom {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      height: 58%;
+      background: linear-gradient(180deg,
+        rgba(15,23,42,0) 0%,
+        rgba(15,23,42,0.35) 42%,
+        rgba(15,23,42,0.88) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .slide {
+      position: absolute; inset: 0;
+      z-index: 3;
+      display: flex;
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+    .slide-top {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 210px 80px 0;
+    }
+    .slide-bottom {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 80px 250px;
+    }
+    .slide-copy {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      text-align: center;
+    }
+    .slide-headline {
+      margin: 0;
+      font-size: 68px;
+      font-weight: 900;
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-shadow: 0 6px 30px rgba(0,0,0,0.45);
+      overflow-wrap: anywhere;
+    }
+    .slide-top .slide-headline {
+      font-size: 84px;
+      color: var(--ink);
+      text-shadow: 0 2px 22px rgba(255,255,255,0.45);
+    }
+    .slide-sub {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.35;
+      max-width: 82%;
+      color: rgba(255,247,232,0.82);
+      text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .slide-top .slide-sub {
+      color: rgba(15,23,42,0.78);
+      text-shadow: 0 2px 18px rgba(255,255,255,0.4);
+    }
+    .slide-num {
+      position: absolute;
+      top: 64px; right: 72px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      text-shadow: 0 2px 14px rgba(0,0,0,0.45);
+    }
+    .slide-top .slide-num {
+      color: rgba(15,23,42,0.55);
+      text-shadow: none;
+    }
+    .end-card {
+      position: absolute; inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 60px;
+      background: linear-gradient(180deg, rgba(15,23,42,0.90), rgba(15,23,42,0.97));
+      opacity: 0;
+    }
+    .end-card .eyebrow {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .end-card .headline {
+      margin: 0;
+      font-size: 72px;
+      font-weight: 900;
+      line-height: 1.02;
+      text-align: center;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+    .end-card .sub {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--muted);
+    }
+    .end-card .handle {
+      margin-top: 10px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .corner-logo {
+      position: absolute;
+      right: 32px; bottom: 28px;
+      z-index: 5;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255,247,232,0.62);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="bundle-382-15s" data-start="0" data-width="1080" data-height="1920" data-duration="15" data-fps="30">
+
+    <audio id="bg-audio" data-start="0" data-duration="15" data-track-index="2" data-volume="0.6" src="bundle-382-15s.mp3" playsinline></audio>
+
+    <div class="bg-image" id="bg"></div>
+    <div class="vignette"></div>
+    <div class="scrim-bottom"></div>
+
+
+    <div class="slide slide-top" id="slide1">
+      <div class="slide-num">1</div>
+      <div class="slide-copy">
+        <div class="slide-headline">THE PURSUIT OF PERFECTION</div>
+
+      </div>
+    </div>
+
+    <div class="slide slide-bottom" id="slide2">
+      <div class="slide-num">2</div>
+      <div class="slide-copy">
+        <div class="slide-headline">IS OFTEN AN ILLUSION</div>
+
+      </div>
+    </div>
+
+    <div class="slide slide-bottom" id="slide3">
+      <div class="slide-num">3</div>
+      <div class="slide-copy">
+        <div class="slide-headline">DESIGNED TO KEEP US</div>
+
+      </div>
+    </div>
+
+    <div class="slide slide-bottom" id="slide4">
+      <div class="slide-num">4</div>
+      <div class="slide-copy">
+        <div class="slide-headline">FROM SEEING WHAT'S BENEATH</div>
+
+      </div>
+    </div>
+
+    <div class="slide slide-bottom" id="slide5">
+      <div class="slide-num">5</div>
+      <div class="slide-copy">
+        <div class="slide-headline">THEY PREACH FLAWLESSNESS</div>
+
+      </div>
+    </div>
+
+    <div class="slide slide-bottom" id="slide6">
+      <div class="slide-num">6</div>
+      <div class="slide-copy">
+        <div class="slide-headline">THE BEAUTY IS IN THE CRACKS</div>
+
+      </div>
+    </div>
+
+
+    <div class="end-card" id="end">
+      <div class="eyebrow">A REFLECTION</div>
+      <div class="headline">FOLLOW FOR MORE</div>
+      <div class="sub">Save this for later</div>
+      <div class="handle">@theninestitches</div>
+    </div>
+
+    <div class="corner-logo">THE NINE STITCHES</div>
+
+    <script>
+      function registerTimeline() {
+        const tl = gsap.timeline({ paused: true });
+
+        tl.set("#slide1", { opacity: 0, y: 26 }, 0.8);
+        tl.to("#slide1", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.8);
+        tl.to("#slide1", { opacity: 0, y: -18, duration: 0.35, ease: "power2.in" }, 2.8);
+
+        tl.set("#slide2", { opacity: 0, y: 26 }, 2.8);
+        tl.to("#slide2", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 2.8);
+        tl.to("#slide2", { opacity: 0, y: -18, duration: 0.35, ease: "power2.in" }, 4.8);
+
+        tl.set("#slide3", { opacity: 0, y: 26 }, 4.8);
+        tl.to("#slide3", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 4.8);
+        tl.to("#slide3", { opacity: 0, y: -18, duration: 0.35, ease: "power2.in" }, 6.8);
+
+        tl.set("#slide4", { opacity: 0, y: 26 }, 6.8);
+        tl.to("#slide4", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 6.8);
+        tl.to("#slide4", { opacity: 0, y: -18, duration: 0.35, ease: "power2.in" }, 8.8);
+
+        tl.set("#slide5", { opacity: 0, y: 26 }, 8.8);
+        tl.to("#slide5", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 8.8);
+        tl.to("#slide5", { opacity: 0, y: -18, duration: 0.35, ease: "power2.in" }, 10.8);
+
+        tl.set("#slide6", { opacity: 0, y: 26 }, 10.8);
+        tl.to("#slide6", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 10.8);
+        tl.to("#slide6", { opacity: 0, y: -18, duration: 0.35, ease: "power2.in" }, 12.8);
+
+        tl.to("#bg", { scale: 1.06, duration: 15, ease: "none" }, 0);
+        tl.set("#end", { opacity: 0, y: 18 }, 12.8);
+        tl.to("#end", { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 12.8);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["bundle-382-15s"] = tl;
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', registerTimeline);
+      } else {
+        registerTimeline();
+      }
+    </script>
+  </div>
+</body>
+</html>

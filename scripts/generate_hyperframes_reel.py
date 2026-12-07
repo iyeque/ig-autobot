@@ -32,6 +32,7 @@ TEMPLATE_FILES = {
     "hook-machine": TEMPLATES_DIR / "hook-machine.html",
     "bold-bright": TEMPLATES_DIR / "bold-bright.html",
     "educational-save": TEMPLATES_DIR / "educational-save.html",
+    "portrait-editorial": TEMPLATES_DIR / "portrait-editorial.html",
 }
 
 DEFAULT_BRAND_NAME = "THE NINE STITCHES"
@@ -249,6 +250,81 @@ def _prepare_bold_bright(post_id, image_rel_path, caption_text, topic, duration_
     }
 
 
+def _split_editorial_beats(text, max_beats=6):
+    """Sentence/clause-aware split with a stopword guard on the final beat."""
+    text = clean_reel_caption(text)
+    beats = []
+    for chunk in re.split(r"(?<=[.!?])\s+", text):
+        parts = re.split(r"\s+[—;]\s+|\s+\.\.\.\s*", chunk)
+        for part in parts:
+            words = part.split()
+            if not words:
+                continue
+            if len(words) <= 10:
+                beats.append(" ".join(words).upper())
+            else:
+                for i in range(0, len(words), 8):
+                    piece = words[i:i + 8]
+                    if i + 8 < len(words):
+                        beats.append(" ".join(piece).upper())
+
+    stopwords = {"OF", "THE", "TO", "AND", "OR", "FOR", "WITH", "FROM", "A", "AN"}
+    while len(beats) > 1 and beats[-1].split()[-1] in stopwords:
+        words = beats[-1].split()[:-1]
+        if beats[-2]:
+            beats[-2] = (beats[-2] + " " + " ".join(words)).strip()
+        beats.pop()
+    return beats[:max_beats]
+
+
+def _prepare_portrait_editorial(post_id, image_rel_path, caption_text, topic, duration_s,
+                               brand_name, brand_handle, audio_path, beats=None):
+    """Full-bleed portrait: hook over the bright top, beats on the dark bottom.
+
+    Unlike the fixed-word splitters, this takes a beat list by default so the
+    caption can be cut on meaning and the last beat can land on the resolution
+    instead of being truncated on a preposition.
+    """
+    if beats:
+        beat_texts = [str(text).strip().upper() for text in beats if str(text).strip()]
+    else:
+        beat_texts = _split_editorial_beats(caption_text, max_beats=6)
+    if not beat_texts:
+        beat_texts = [str(topic or "The pursuit of perfection").upper()]
+    beat_texts = beat_texts[:6]
+
+    slides = []
+    for idx, text in enumerate(beat_texts):
+        slides.append({
+            "num": str(idx + 1),
+            "headline": text,
+            "layout": "top" if idx == 0 else "bottom",
+        })
+
+    end_start = round(duration_s - 2.2, 2)
+    slot = (end_start - 0.8) / max(len(slides), 1)
+    slide_timeline = []
+    for idx in range(len(slides)):
+        start = round(0.8 + idx * slot, 2)
+        end = round(start + slot, 2)
+        slide_timeline.append({"idx": idx + 1, "start": start, "end": end})
+
+    return {
+        "composition_name": f"bundle-{sanitize_identifier(str(post_id))}",
+        "image_rel_path": image_rel_path,
+        "duration_s": duration_s,
+        "slides": slides,
+        "slide_timeline": slide_timeline,
+        "end_start": end_start,
+        "end_eyebrow": "A REFLECTION",
+        "end_headline": "FOLLOW FOR MORE",
+        "end_sub": "Save this for later",
+        "brand_handle": brand_handle,
+        "brand_name": brand_name,
+        "audio_path": audio_path or "",
+    }
+
+
 def _prepare_educational_save(post_id, image_rel_path, caption_text, topic, pillar, duration_s,
                               brand_name, brand_handle, audio_path):
     """Educational save-bait: badges only for digital-wellness reels, progress bar, save CTA."""
@@ -295,6 +371,7 @@ def generate_composition(
     duration_s: int = 9,
     audio_path: str | None = None,
     template_override: str | None = None,
+    beats: list[str] | None = None,
     brand_name: str = DEFAULT_BRAND_NAME,
     brand_handle: str = DEFAULT_BRAND_HANDLE,
 ) -> Path:
@@ -312,7 +389,11 @@ def generate_composition(
     output_path = COMPOSITIONS_DIR / f"{composition_name}.html"
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    if template_name == "bold-bright":
+    if template_name == "portrait-editorial":
+        data = _prepare_portrait_editorial(post_id, image_rel_path, caption_text, topic,
+                                          duration_s, brand_name, brand_handle, audio_path,
+                                          beats=beats)
+    elif template_name == "bold-bright":
         data = _prepare_bold_bright(post_id, image_rel_path, caption_text, topic,
                                    duration_s, brand_name, brand_handle, audio_path)
     elif template_name == "educational-save":

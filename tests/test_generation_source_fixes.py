@@ -262,5 +262,50 @@ class CarouselFallbackTest(unittest.TestCase):
         self.assertEqual(cm.exception.code, 0)
         self.assertFalse((root / "carousel.json").exists())
 
+
+class PortraitEditorialTest(unittest.TestCase):
+    BEATS = [
+        "THE PURSUIT OF PERFECTION",
+        "IS OFTEN AN ILLUSION",
+        "DESIGNED TO KEEP US",
+        "FROM SEEING WHAT'S BENEATH",
+        "THEY PREACH FLAWLESSNESS",
+        "THE BEAUTY IS IN THE CRACKS",
+    ]
+
+    def test_six_beats_lay_out_top_and_bottom(self):
+        data = hf._prepare_portrait_editorial(
+            "382-15s",
+            "bundle-382-15s.jpg",
+            "caption",
+            "Topic",
+            15,
+            "THE NINE STITCHES",
+            "@theninestitches",
+            "bundle-382-15s.mp3",
+            beats=self.BEATS,
+        )
+        self.assertEqual(data["duration_s"], 15)
+        self.assertEqual([slide["headline"] for slide in data["slides"]], self.BEATS)
+        self.assertEqual(data["slides"][0]["layout"], "top")
+        self.assertTrue(all(slide["layout"] == "bottom" for slide in data["slides"][1:]))
+        self.assertEqual(len(data["slide_timeline"]), 6)
+        self.assertEqual(data["slide_timeline"][0]["start"], 0.8)
+        self.assertEqual(data["slide_timeline"][-1]["end"], 12.8)
+        self.assertEqual(data["end_start"], 12.8)
+        self.assertEqual(data["end_eyebrow"], "A REFLECTION")
+
+    def test_template_is_full_bleed_without_veil(self):
+        template = (
+            Path(__file__).resolve().parent.parent
+            / "hyperframes/compositions/templates/portrait-editorial.html"
+        )
+        self.assertTrue(template.exists())
+        css = template.read_text(encoding="utf-8")
+        self.assertIn("flex-direction: column", css)
+        self.assertIn("justify-content: flex-end", css)
+        self.assertNotIn("bg-veil", css)
+        self.assertIn("saturate(1.08)", css)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
