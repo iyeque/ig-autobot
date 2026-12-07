@@ -62,6 +62,14 @@ jobs:
           echo "=== agents.json ==="
           python -c "import json; a=json.load(open('_site/agents.json')); act=sum(1 for x in a if x['status']=='active'); print(act, 'active +', len(a)-act, 'total')"
 
+      - name: Copy the 15s reel to Pages
+        # Pages only serves _site; generate_pages_data.py does not copy the
+        # media dirs. Upload the reel explicitly so the IG/LinkedIn video_url
+        # is publicly fetchable instead of returning 404.
+        run: |
+          mkdir -p _site/reels
+          cp -f reels/reel_382_15s.mp4 _site/reels/
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
