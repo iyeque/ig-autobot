@@ -64,7 +64,8 @@ jobs:
       # publish.py:433 prefers when present. It runs BEFORE the publisher
       # chain so the improved reel actually exists at post time; the previous
       # standalone workflow rendered ~1h after the chained publisher and its
-      # output was never used.
+      # output was never used. author_voice uses the 15s portrait-editorial
+      # template; other pillars default to 9s.
       - name: Render HyperFrames reel for this bundle
         continue-on-error: true
         run: |
@@ -75,7 +76,7 @@ jobs:
             exit 0
           fi
           echo "Rendering HyperFrames reel for post_id=$POST_ID"
-          python scripts/generate_hyperframes_reel.py --post_id "$POST_ID" --duration_s 9
+          python scripts/generate_hyperframes_reel.py --post_id "$POST_ID"
           cd hyperframes/compositions
           mkdir -p ../../reels
           npx hyperframes render -c "bundle-${POST_ID}.html" --output "../../reels/reel_${POST_ID}_hyperframes.mp4"

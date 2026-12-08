@@ -1,0 +1,52 @@
+name: Publish 15s Reel to Threads and YouTube
+
+# One-off syndication for the 15s portrait-editorial build of bundle 382.
+# The standard publisher posts the active bundle's reel; this job activates
+# the 15s asset, posts Threads/YouTube, records the posts, then restores the
+# previous active bundle so the normal queue is untouched.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: master-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Publish 15s reel to Threads and YouTube
+        id: publish
+        continue-on-error: true
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python scripts/publish_reel_other_platforms.py
+      - name: Commit state
+        if: always()
+        run: |
+          git config user.name "GitHub Actions Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: record 15s Threads/YouTube posts [skip ci]"
+            git push origin master
+          fi
+      - name: Fail if publish failed
+        if: steps.publish.outcome == 'failure'
+        run: exit 1

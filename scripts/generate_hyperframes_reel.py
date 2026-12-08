@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Generate an engagement-optimized HyperFrames reel from an ig-autobot bundle.
 
-Three templates map to content pillars:
-- hook-machine:      micro_philosophy, quote            (fast cuts, hook frame, loopable)
-- bold-bright:      personalgrowth, author_voice        (bright colors, punchy, end CTA)
-- educational-save: nature_metaphor, systems_psychology (save-bait, badges, highlights)
+Four templates map to content pillars:
+- portrait-editorial: author_voice                      (15s, full-bleed portrait, six complete beats)
+- hook-machine:       micro_philosophy, quote            (fast cuts, hook frame, loopable)
+- bold-bright:        personalgrowth                     (bright colors, punchy, end CTA)
+- educational-save:   nature_metaphor, systems_psychology (save-bait, badges, highlights)
 """
 import argparse
 import json
@@ -22,7 +23,7 @@ TEMPLATES_DIR = COMPOSITIONS_DIR / "templates"
 PILLAR_TEMPLATE = {
     "micro_philosophy": "hook-machine",
     "quote": "hook-machine",
-    "author_voice": "bold-bright",
+    "author_voice": "portrait-editorial",
     "personalgrowth": "bold-bright",
     "nature_metaphor": "educational-save",
     "systems_psychology": "educational-save",
@@ -64,6 +65,14 @@ def choose_template(pillar: str, override: str | None = None) -> str:
         return override
     key = (pillar or "").lower()
     return PILLAR_TEMPLATE.get(key, "hook-machine")
+
+
+def resolve_template_and_duration(pillar: str, duration_s: int | None, template_override: str | None) -> tuple[str, int]:
+    """Pick the template and, when unset, its intended default duration."""
+    template_name = choose_template(pillar, template_override)
+    if duration_s is None:
+        duration_s = 15 if template_name == "portrait-editorial" else 9
+    return template_name, duration_s
 
 
 def _is_digital_wellness(topic: str, pillar: str) -> bool:
@@ -250,9 +259,35 @@ def _prepare_bold_bright(post_id, image_rel_path, caption_text, topic, duration_
     }
 
 
+def _clean_editorial_caption(text):
+    """Drop emojis, hashtags and CTA lines so they don't become on-screen beats."""
+    # Do this before clean_reel_caption(): that helper collapses lines, so a
+    # CTA line check after it would see the whole caption as one line.
+    text = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", " ", text)
+    text = re.sub(r"#\w+", " ", text)
+    kept = []
+    for line in text.splitlines():
+        low = line.lower()
+        if not line.strip():
+            continue
+        if any(
+            marker in low
+            for marker in ("tell me below", "comment below", "save this", "follow for more")
+        ):
+            continue
+        if line.strip("# \t\u20e3-–—"):
+            kept.append(line)
+    return clean_reel_caption(" ".join(kept))
+
+
 def _split_editorial_beats(text, max_beats=6):
-    """Sentence/clause-aware split with a stopword guard on the final beat."""
-    text = clean_reel_caption(text)
+    """Sentence/clause-aware split with a stopword guard and tail-preserving trim.
+
+    Long sentences are chunked at 8 words but the final chunk is kept. If the
+    caption produces more beats than the template can show, the middle is
+    compressed so the hook and the resolution both stay in the reel.
+    """
+    text = _clean_editorial_caption(text)
     beats = []
     for chunk in re.split(r"(?<=[.!?])\s+", text):
         parts = re.split(r"\s+[—;]\s+|\s+\.\.\.\s*", chunk)
@@ -261,19 +296,47 @@ def _split_editorial_beats(text, max_beats=6):
             if not words:
                 continue
             if len(words) <= 10:
-                beats.append(" ".join(words).upper())
+                beat = " ".join(words).upper().strip().rstrip(".!?;:")
+                if beat:
+                    beats.append(beat)
             else:
                 for i in range(0, len(words), 8):
-                    piece = words[i:i + 8]
-                    if i + 8 < len(words):
-                        beats.append(" ".join(piece).upper())
+                    beat = " ".join(words[i:i + 8]).upper().strip().rstrip(".!?;:")
+                    if beat:
+                        beats.append(beat)
 
     stopwords = {"OF", "THE", "TO", "AND", "OR", "FOR", "WITH", "FROM", "A", "AN"}
-    while len(beats) > 1 and beats[-1].split()[-1] in stopwords:
-        words = beats[-1].split()[:-1]
-        if beats[-2]:
-            beats[-2] = (beats[-2] + " " + " ".join(words)).strip()
-        beats.pop()
+    # Trim dangling prepositions/articles off every beat. Moving them into the
+    # previous beat reorders the sentence and can repeat a word; dropping the
+    # connector keeps the content words and reads cleanly as a sequence.
+    cleaned = []
+    for beat in beats:
+        words = beat.split()
+        while words and words[-1] in stopwords:
+            words = words[:-1]
+        if words:
+            cleaned.append(" ".join(words))
+    beats = cleaned
+
+    if len(beats) > max_beats:
+        if max_beats <= 4:
+            beats = beats[:max_beats]
+        else:
+            head = beats[:2]
+            tail = beats[-2:]
+            middle = beats[2:-2]
+            slots = max_beats - 4
+            if slots >= len(middle):
+                chosen = middle
+            elif slots == 1:
+                chosen = [middle[len(middle) // 2]]
+            else:
+                idxs = [
+                    round(i * (len(middle) - 1) / (slots - 1))
+                    for i in range(slots)
+                ]
+                chosen = [middle[i] for i in sorted(set(idxs))]
+            beats = head + chosen + tail
     return beats[:max_beats]
 
 
@@ -368,7 +431,7 @@ def generate_composition(
     caption_text: str,
     pillar: str,
     topic: str,
-    duration_s: int = 9,
+    duration_s: int | None = None,
     audio_path: str | None = None,
     template_override: str | None = None,
     beats: list[str] | None = None,
@@ -380,7 +443,9 @@ def generate_composition(
 
     from jinja2 import Template
 
-    template_name = choose_template(pillar, template_override)
+    template_name, duration_s = resolve_template_and_duration(
+        pillar, duration_s, template_override
+    )
     template_path = TEMPLATE_FILES.get(template_name, TEMPLATE_FILES["hook-machine"])
     template = Template(template_path.read_text(encoding="utf-8"))
 
@@ -418,7 +483,7 @@ def parse_args():
     parser.add_argument("--caption", required=False, help="Caption text to animate")
     parser.add_argument("--pillar", required=False, help="Pillar name")
     parser.add_argument("--topic", required=False, help="Topic / hook line")
-    parser.add_argument("--duration_s", type=int, default=9, help="Target duration (6-15s)")
+    parser.add_argument("--duration_s", type=int, default=None, help="Target duration (6-15s); defaults to 15 for author_voice portrait-editorial, otherwise 9")
     parser.add_argument("--state_path", default=str(DEFAULT_STATE), help="Path to state.json")
     parser.add_argument("--audio", required=False, help="Optional audio path")
     parser.add_argument("--template", required=False, help="Override template")

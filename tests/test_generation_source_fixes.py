@@ -307,5 +307,69 @@ class PortraitEditorialTest(unittest.TestCase):
         self.assertNotIn("bg-veil", css)
         self.assertIn("saturate(1.08)", css)
 
+
+class TemplateDefaultTest(unittest.TestCase):
+    def test_author_voice_defaults_to_portrait_15(self):
+        self.assertEqual(
+            hf.resolve_template_and_duration("author_voice", None, None),
+            ("portrait-editorial", 15),
+        )
+        self.assertEqual(
+            hf.resolve_template_and_duration("author_voice", 9, None),
+            ("portrait-editorial", 9),
+        )
+
+    def test_other_pillars_keep_nine_seconds(self):
+        self.assertEqual(
+            hf.resolve_template_and_duration("personalgrowth", None, None),
+            ("bold-bright", 9),
+        )
+        self.assertEqual(
+            hf.resolve_template_and_duration("systems_psychology", None, None),
+            ("educational-save", 9),
+        )
+
+class EditorialSplitTest(unittest.TestCase):
+    def test_strips_emojis_hashtags_and_cta(self):
+        text = (
+            "✨ The pursuit of perfection is an illusion. ✨\n\n"
+            "TELL ME BELOW 👇 #THENINESTITCHES #UNCRAFTEDPROCESS"
+        )
+        beats = hf._split_editorial_beats(text, max_beats=6)
+        joined = " ".join(beats)
+        self.assertNotIn("✨", joined)
+        self.assertNotIn("#", joined)
+        self.assertNotIn("TELL ME BELOW", joined.upper())
+        self.assertIn("THE PURSUIT OF PERFECTION IS AN ILLUSION", joined)
+
+    def test_long_sentence_keeps_final_chunk(self):
+        text = (
+            "THIS IS A LONG SENTENCE THAT GOES ON PAST EIGHT WORDS "
+            "AND FINISHES THE THING"
+        )
+        beats = hf._split_editorial_beats(text, max_beats=6)
+        self.assertEqual(len(beats), 2)
+        self.assertIn("FINISHES THE THING", beats[-1])
+        self.assertTrue(" ".join(beats).endswith("THE THING"))
+
+    def test_final_stopword_is_trimmed(self):
+        text = (
+            "THIS FIRST SENTENCE IS LONG ENOUGH TO BE CHUNKED INTO TWO BEATS "
+            "AND THEN THE NEXT ONE STOPS FROM THE"
+        )
+        beats = hf._split_editorial_beats(text, max_beats=6)
+        self.assertNotIn(beats[-1].split()[-1], {"THE", "FROM", "TO", "AND", "OF", "A", "AN"})
+        self.assertIn("STOPS", " ".join(beats))
+
+    def test_more_than_six_beats_keep_resolution(self):
+        text = " ".join(
+            f"SENTENCE NUMBER {i} IS SHORT ENOUGH." for i in range(1, 9)
+        )
+        beats = hf._split_editorial_beats(text, max_beats=6)
+        self.assertEqual(len(beats), 6)
+        self.assertEqual(beats[0], "SENTENCE NUMBER 1 IS SHORT ENOUGH")
+        self.assertEqual(beats[-1], "SENTENCE NUMBER 8 IS SHORT ENOUGH")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
