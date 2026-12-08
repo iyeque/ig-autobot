@@ -815,6 +815,16 @@ def prepare():
         f.write(str(active.get("timestamp", "")))
     print(f"Created {flag_path}")
 
+    # Keep the prepared bundle ID next to the assets so the Facebook publisher
+    # can skip when that exact bundle is already in the Facebook history. This
+    # covers the no-active-bundle fallback, which would otherwise repost the
+    # latest posted bundle and leave no active_bundle to record the post against.
+    if platform.lower() == "facebook":
+        bundle_id_path = os.path.join(state_dir, "facebook_bundle_id.txt")
+        with open(bundle_id_path, "w", encoding="utf-8") as f:
+            f.write(str(active.get("post_id", "")))
+        print(f"Created {bundle_id_path}")
+
     if platform.lower() == "instagram":
         format_marker_path = os.path.join(state_dir, "instagram_format.txt")
         if os.path.exists(format_marker_path):

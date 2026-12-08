@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 
 # Add project root to path to import shared_utils
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from shared_utils import update_state_after_post, is_platform_posted, advance_stale_active_bundle
+from shared_utils import update_state_after_post, is_platform_posted, advance_stale_active_bundle, load_state, save_state
 
 # Load .env from project root if available
 dotenv_path = Path(__file__).parent.parent / '.env'
@@ -151,6 +151,70 @@ def _save_quote_state(state: dict) -> None:
     Path("quotes_state.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
 
 
+def _prepared_facebook_bundle_id() -> str:
+    """Bundle ID written by prepare_assets.py --platform facebook."""
+    path = Path("facebook_bundle_id.txt")
+    if not path.exists():
+        return ""
+    try:
+        return path.read_text(encoding="utf-8").strip()
+    except Exception as e:
+        print(f"⚠ Could not read facebook_bundle_id.txt: {e}")
+        return ""
+
+
+def _facebook_posted_ids(state_path: str = "state.json") -> list[str]:
+    if not Path(state_path).exists():
+        return []
+    try:
+        state = load_state(state_path)
+    except Exception as e:
+        print(f"⚠ Could not read {state_path}: {e}")
+        return []
+    history = (state.get("platform_posted_bundles") or {}).get("facebook") or []
+    if isinstance(history, str):
+        history = [history]
+    return [str(x) for x in history if x is not None]
+
+
+def _should_skip_facebook_post(bundle_id: str | None = None, posted_ids: list[str] | None = None) -> bool:
+    """True when the prepared bundle is already in the Facebook feed history."""
+    if bundle_id is None:
+        bundle_id = _prepared_facebook_bundle_id()
+    if not bundle_id:
+        return False
+    if posted_ids is None:
+        posted_ids = _facebook_posted_ids()
+    return str(bundle_id) in {str(x) for x in posted_ids}
+
+
+def _mark_facebook_posted(bundle_id: str) -> None:
+    """Record a Facebook feed post even when there is no active_bundle to update."""
+    if not bundle_id:
+        return
+    state_path = Path("state.json")
+    if not state_path.exists():
+        return
+    try:
+        state = load_state(str(state_path))
+        history = state.setdefault("platform_posted_bundles", {})
+        if not isinstance(history, dict):
+            history = {}
+            state["platform_posted_bundles"] = history
+        ids = history.setdefault("facebook", [])
+        if not isinstance(ids, list):
+            ids = []
+            history["facebook"] = ids
+        if str(bundle_id) not in {str(x) for x in ids}:
+            ids.append(str(bundle_id))
+            save_state(state, str(state_path))
+            print(f"Recorded Facebook completion for bundle {bundle_id}.")
+        else:
+            print(f"Facebook already recorded for bundle {bundle_id}.")
+    except Exception as e:
+        print(f"Failed to record Facebook completion: {e}")
+
+
 def publish_quote_facebook(page_id, access_token, quote_id, image_path, caption) -> bool:
     """Post the pending quote as a Facebook Page feed photo, not a story."""
     state = _load_quote_state()
@@ -208,6 +272,14 @@ def main():
             print("⏭️ Facebook already posted for active bundle. Skipping.")
         return
 
+    # The no-active-bundle fallback prepares the most recent posted bundle but
+    # has no active_bundle to record the post against. Skip it when that exact
+    # bundle is already in the Facebook feed history instead of reposting it.
+    bundle_id = _prepared_facebook_bundle_id()
+    if _should_skip_facebook_post(bundle_id):
+        print(f"⏭️ Facebook bundle {bundle_id} already posted. Skipping.")
+        return
+
     # Facebook runs in the Instagram workflow after prepare_assets copies bundle files.
     if not Path("output.jpg").exists() or not Path("caption.txt").exists():
         print("⏭️ No prepared Facebook assets (output.jpg / caption.txt). Skipping.")
@@ -260,7 +332,8 @@ def main():
     success = publish_to_facebook(page_id, access_token, final_image_source, caption)
     if not success:
         sys.exit(1)
-    
+
+    _mark_facebook_posted(bundle_id)
     update_state_after_post("facebook")
 
 if __name__ == "__main__":

@@ -54,6 +54,7 @@ node_modules/
 # Transient generated data (keep repo clean)
 reel_rotation.json
 reels/test_reel_*.mp4
+facebook_bundle_id.txt
 
 # Story posting transient flag
 post_story.flag
