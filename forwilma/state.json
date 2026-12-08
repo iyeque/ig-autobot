@@ -1,5 +1,5 @@
 {
-    "current_day_index": 28,
+    "current_day_index": 29,
     "history": [
         {
             "day": 1,
@@ -455,9 +455,35 @@
             "day": 28,
             "timestamp": "2026-12-06T19:28:25.335753",
             "image": "images/day28_20261206_192723.jpg"
+        },
+        {
+            "day": 29,
+            "timestamp": "2026-12-08T00:41:44.476535",
+            "image": "images/day29_20261208_003953.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_29_c1",
+            "timestamp": "20261208_003953",
+            "image": "images/day29_20261208_003953.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "3 quick scam checks for teens before they click.\n\nThere is a version of this that sounds too simple, and then there is the version that actually works.\n\nThe simple version says: put the phone away. The real version says: put something in its place. A walk. A conversation. A shared task that nobody wants to do but everyone does together.\n\nWe did not become a screen-free family. We became a family that chose, more often, to be in the same room without a reason.\n\nThat was enough. Not perfect. Not Instagram-worthy. Just enough to feel like we were living together instead of next to each other.\n\nWhat does \"enough\" look like in your house?\n\nWe put the same thinking into a free five-step family agreement covering screen time, safety and respect: digitalguardianwellness.org/family-agreements\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "3 quick scam checks for teens before they click.\n\nThere is a version of this that sounds too simple, and then there is the version that actually works.\n\nThe simple version says: put the phone away. The real version says: put something in its place. A walk. A conversation. A shared task that nobody wants to do but everyone does together.\n\nWe did not become a screen-free family. We became a family that chose, more often, to be in the same room without a reason.\n\nThat was enough. Not perfect. Not Instagram-worthy. Just enough to feel like we were living together instead of next to each other.\n\nWhat does \"enough\" look like in your house?\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "# Three Quick Checks Before You Click\n\nI remember the afternoon my daughter was six months old and I accidentally ordered something from a pop-up ad on my phone while she was napping on my chest. It wasn't a scam \u2014 just an embarrassing purchase \u2014 but it made me think about how easy it is to tap without thinking. That feeling has stayed with me through every stage since.\n\nNow that kids start getting phones and accounts at younger and younger ages, the tricks online have gotten more sophisticated. According to a 2023 report by the Federal Trade Commission, people over fifty lost the most money to fraud overall, but people between twelve and nineteen reported losing median amounts of $50 per incident \u2014 which adds up fast. The mechanisms behind those losses are worth knowing.\n\nHere are three quick checks anyone can run before clicking:\n\n**1. Check who's really sending it.**\n\nScammers love to pretend. They'll use names of friends, brands you trust, or even your own name in the \"from\" line. Before you click, hover over the sender's name or look at the full email address. A Gmail address pretending to be from Apple is a red flag. If something seems off, ask the person directly through a channel you already trust \u2014 not through the suspicious message itself.\n\n**2. Look for urgency or pressure.**\n\n\"If you don't act in the next ten minutes!\" or \"This offer expires NOW!\" \u2014 those phrases are classic pressure tactics designed to bypass your brain's slower, more careful thinking. Real companies sometimes have limited offers, sure, but genuine ones usually give you enough time to breathe and verify. When you feel rushed, slow down. That pause might save you.\n\n**3. Search the exact wording.**\n\nIf a deal or a message looks too good to be true, copy and paste the main text into a search engine. Chances are someone else has already posted about it \u2014 as a warning. Scams often reuse the same phrasing, so you'll find complaints or alerts. This takes thirty seconds and costs nothing.\n\nMy daughter is two now, so these aren't her concerns yet. But I'm already thinking about what she'll need to know, and I want to make sure the tools are simple enough that she won't feel stupid using them. None of this requires being a tech expert. It just requires being willing to pause.\n\nWhat's one thing you've clicked on recently that you wish you hadn't?",
+            "platforms_posted": [],
+            "type": "TOFU",
+            "pillar": "Safety",
+            "topic": "3 quick scam checks for teens before they click",
+            "audience": "Kids/Teens",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -632,7 +658,7 @@
             "day_28_c1"
         ]
     },
-    "last_topic": "Why I still keep a notebook even though every part of my life runs on apps",
+    "last_topic": "3 quick scam checks for teens before they click",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
