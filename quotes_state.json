@@ -17,9 +17,10 @@
     15,
     16,
     17,
-    18
+    18,
+    19
   ],
-  "last_posted_id": 18,
+  "last_posted_id": 19,
   "schedule": [
     {
       "id": 30,
@@ -835,6 +836,11 @@
       "id": 18,
       "title": "Outcome beyond intention",
       "posted_at": "2026-12-08T19:55:28.980810Z"
+    },
+    {
+      "id": 19,
+      "title": "Adversity as precursor",
+      "posted_at": "2026-12-09T04:28:39.033166Z"
     }
   ],
   "posted_fingerprints": [
@@ -855,7 +861,8 @@
     "eecbc87afc679a3eec1212ce3fa8fa21b759aed5",
     "46ccf7cedb35bd569c6b3de8da8cf1c0727197e6",
     "b0f461431b8e2e99b519714e7c31724b2d56a46b",
-    "75476f8741d82d849e13d021ac226e29399feca2"
+    "75476f8741d82d849e13d021ac226e29399feca2",
+    "6d62642908f85d056c081b6d23f054dcac24f130"
   ],
   "facebook_posted_ids": [
     13,
@@ -863,6 +870,7 @@
     15,
     16,
     17,
-    18
+    18,
+    19
   ]
 }
