@@ -283,12 +283,16 @@ def _clean_editorial_caption(text):
 def _split_editorial_beats(text, max_beats=6):
     """Sentence/clause-aware split with a stopword guard and tail-preserving trim.
 
-    Long sentences are chunked at 8 words but the final chunk is kept. If the
-    caption produces more beats than the template can show, the middle is
-    compressed so the hook and the resolution both stay in the reel.
+    Long sentences are chunked at 8 words but the final chunk is kept. When
+    there are more beats than the template can show, the middle is compressed
+    and the tail is taken from whole sentences (joined if necessary), so the
+    final frame ends on the caption's resolution instead of a fragment.
     """
     text = _clean_editorial_caption(text)
-    beats = []
+    if not text:
+        return []
+
+    units = []
     for chunk in re.split(r"(?<=[.!?])\s+", text):
         parts = re.split(r"\s+[—;]\s+|\s+\.\.\.\s*", chunk)
         for part in parts:
@@ -298,46 +302,64 @@ def _split_editorial_beats(text, max_beats=6):
             if len(words) <= 10:
                 beat = " ".join(words).upper().strip().rstrip(".!?;:")
                 if beat:
-                    beats.append(beat)
+                    units.append([beat])
             else:
+                beats = []
                 for i in range(0, len(words), 8):
-                    beat = " ".join(words[i:i + 8]).upper().strip().rstrip(".!?;:")
-                    if beat:
+                    piece = words[i:i + 8]
+                    beat = " ".join(piece).upper().strip().rstrip(".!?;:")
+                    if not beat:
+                        continue
+                    # Merge a short final chunk into the previous beat instead
+                    # of showing a one-word frame like "LIST".
+                    if len(piece) < 4 and beats:
+                        beats[-1] = (beats[-1] + " " + beat).strip()
+                    else:
                         beats.append(beat)
+                if beats:
+                    units.append(beats)
 
     stopwords = {"OF", "THE", "TO", "AND", "OR", "FOR", "WITH", "FROM", "A", "AN"}
-    # Trim dangling prepositions/articles off every beat. Moving them into the
-    # previous beat reorders the sentence and can repeat a word; dropping the
-    # connector keeps the content words and reads cleanly as a sequence.
-    cleaned = []
-    for beat in beats:
-        words = beat.split()
-        while words and words[-1] in stopwords:
-            words = words[:-1]
-        if words:
-            cleaned.append(" ".join(words))
-    beats = cleaned
+    cleaned_units = []
+    for unit in units:
+        cleaned = []
+        for beat in unit:
+            words = beat.split()
+            while words and words[-1] in stopwords:
+                words = words[:-1]
+            if words:
+                cleaned.append(" ".join(words))
+        if cleaned:
+            cleaned_units.append(cleaned)
+    units = cleaned_units
+    beats = [b for unit in units for b in unit]
+    if len(beats) <= max_beats:
+        return beats
 
-    if len(beats) > max_beats:
-        if max_beats <= 4:
-            beats = beats[:max_beats]
-        else:
-            head = beats[:2]
-            tail = beats[-2:]
-            middle = beats[2:-2]
-            slots = max_beats - 4
-            if slots >= len(middle):
-                chosen = middle
-            elif slots == 1:
-                chosen = [middle[len(middle) // 2]]
-            else:
-                idxs = [
-                    round(i * (len(middle) - 1) / (slots - 1))
-                    for i in range(slots)
-                ]
-                chosen = [middle[i] for i in sorted(set(idxs))]
-            beats = head + chosen + tail
-    return beats[:max_beats]
+    head = beats[:2]
+    remaining = max_beats - 2
+    tail_units = []
+    used = 0
+    for unit in reversed(units):
+        if used >= remaining:
+            break
+        if len(unit) <= remaining - used:
+            tail_units.append(unit)
+            used += len(unit)
+        elif used < remaining:
+            # Join the sentence into one beat so the tail stays complete.
+            tail_units.append([" ".join(unit).strip()])
+            used += 1
+    tail = [b for unit in reversed(tail_units) for b in unit]
+    selected = head + tail
+
+    seen = set()
+    deduped = []
+    for beat in selected:
+        if beat not in seen:
+            seen.add(beat)
+            deduped.append(beat)
+    return deduped[:max_beats]
 
 
 def _prepare_portrait_editorial(post_id, image_rel_path, caption_text, topic, duration_s,
@@ -390,15 +412,19 @@ def _prepare_portrait_editorial(post_id, image_rel_path, caption_text, topic, du
 
 def _prepare_educational_save(post_id, image_rel_path, caption_text, topic, pillar, duration_s,
                               brand_name, brand_handle, audio_path):
-    """Educational save-bait: badges only for digital-wellness reels, progress bar, save CTA."""
-    phrases = split_phrases(caption_text, max_words=5)[:4]
-    if not phrases:
-        phrases = [topic or "Did you know?"]
+    """Educational save-bait: badges only for digital-wellness reels, progress bar, save CTA.
+
+    Uses complete sentence/clause beats, not fixed 5-word chunks, so the final
+    frame carries the caption's resolution instead of stopping on a fragment.
+    """
+    beats = _split_editorial_beats(caption_text, max_beats=4)
+    if not beats:
+        beats = [topic or "Did you know?"]
 
     badges_pool = ["DIGITAL WELLNESS", "SCREEN TIME", "MENTAL HEALTH", "PRODUCTIVITY"]
     digital = _is_digital_wellness(topic, pillar)
     frames = []
-    for i, text in enumerate(phrases):
+    for i, text in enumerate(beats):
         frame = {"headline": text}
         if i == 0 and digital:
             frame["badges"] = badges_pool[:3]

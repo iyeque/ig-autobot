@@ -370,6 +370,52 @@ class EditorialSplitTest(unittest.TestCase):
         self.assertEqual(beats[0], "SENTENCE NUMBER 1 IS SHORT ENOUGH")
         self.assertEqual(beats[-1], "SENTENCE NUMBER 8 IS SHORT ENOUGH")
 
+    def test_four_beats_keep_resolution(self):
+        text = " ".join(
+            f"SENTENCE NUMBER {i} IS SHORT ENOUGH." for i in range(1, 9)
+        )
+        beats = hf._split_editorial_beats(text, max_beats=4)
+        self.assertEqual(len(beats), 4)
+        self.assertEqual(beats[0], "SENTENCE NUMBER 1 IS SHORT ENOUGH")
+        self.assertEqual(beats[-1], "SENTENCE NUMBER 8 IS SHORT ENOUGH")
+
+    def test_four_beats_keep_long_final_sentence(self):
+        text = (
+            "FIRST HOOK SENTENCE THAT IS LONG ENOUGH TO BE CHUNKED. "
+            "SECOND BODY SENTENCE THAT ALSO SPANS SOME WORDS. "
+            "THIRD BODY SENTENCE WITH A BIT MORE DETAIL HERE. "
+            "SOMETIMES THE MOST RADICAL THING YOU CAN DO IS STOP STITCHING "
+            "YOUR IDENTITY TO YOUR TO-DO LIST. "
+            "HAVE YOU EXPERIENCED THIS?"
+        )
+        beats = hf._split_editorial_beats(text, max_beats=4)
+        self.assertEqual(len(beats), 4)
+        self.assertIn("TO-DO LIST", beats[2])
+        self.assertEqual(beats[3], "HAVE YOU EXPERIENCED THIS")
+        self.assertNotEqual(beats[2].split()[0], "IS")
+
+
+class EducationalSaveSplitTest(unittest.TestCase):
+    def test_four_frames_keep_first_and_last(self):
+        text = " ".join(
+            f"POINT NUMBER {i} IS SHORT." for i in range(1, 9)
+        )
+        data = hf._prepare_educational_save(
+            "383-test",
+            "bundle-383.jpg",
+            text,
+            "Workplace Attention",
+            "systems_psychology",
+            9,
+            "THE NINE STITCHES",
+            "@theninestitches",
+            "bundle-383.mp3",
+        )
+        headlines = [frame["headline"] for frame in data["frames"]]
+        self.assertEqual(len(headlines), 4)
+        self.assertEqual(headlines[0], "POINT NUMBER 1 IS SHORT")
+        self.assertEqual(headlines[-1], "POINT NUMBER 8 IS SHORT")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

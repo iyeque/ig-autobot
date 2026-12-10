@@ -19,7 +19,7 @@ class TestReelStyle:
 
     def test_educational_save_frame_is_text_safe(self):
         html = (TEMPLATES / "educational-save.html").read_text(encoding="utf-8")
-        assert "background: linear-gradient(180deg, rgba(15,23,42,0.78)" in html
+        assert "background: linear-gradient(180deg, rgba(15,23,42,0.88), rgba(15,23,42,0.70)" in html
         assert "color: #ffffff" in html
         assert "text-shadow: 0 4px 14px rgba(0,0,0,0.6)" in html
 
