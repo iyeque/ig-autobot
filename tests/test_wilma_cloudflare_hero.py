@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "forwilma"))
 import wilma_bot as wb  # noqa: E402
 import wilma_carousel_slides as wcs  # noqa: E402
 import cloudflare_image_utils as cfutils  # noqa: E402
+import openrouter_captions as orc  # noqa: E402
 
 
 class WilmaCloudflareHeroTest(unittest.TestCase):
@@ -210,6 +211,9 @@ class WilmaCaptionDerivationTest(unittest.TestCase):
                  patch.object(wb, "_generate_wilma_hero_image", side_effect=fake_hero), \
                  patch.object(wb, "_generate_wilma_reflection", side_effect=fake_reflection), \
                  patch.object(wb, "_ai_verify_caption", side_effect=fake_caption), \
+                 patch.object(orc, "configured", return_value=False), \
+                 patch.object(orc, "tailor", return_value=None), \
+                 patch.object(orc, "finish_or_shorten", return_value=None), \
                  patch.object(wb, "apply_logo_watermark", return_value=None), \
                  patch.object(wb, "add_static_text_overlay", return_value=None), \
                  patch.object(sys, "argv", ["wilma_bot.py", "--mode", "generate_all"]):

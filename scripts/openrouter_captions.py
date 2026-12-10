@@ -20,14 +20,13 @@ from typing import Optional
 import requests
 
 # Ordered preference list. Measured behaviour on the free tier:
+#   - nvidia/nemotron-3-super-120b-a12b:free: text-only 120B MoE, best copy
 #   - liquid/lfm-2.5-2.6b  : fastest (~3s) but aggressively rate-limited (429)
-#   - nemotron-3-super-120b: reliable, ~5x fewer reasoning tokens, slower
 # Neither `reasoning.exclude` nor `effort: none` disables hidden reasoning on
 # this provider, so we just fail over between models instead of tuning it.
 MODEL_CHAIN = [
+    "nvidia/nemotron-3-super-120b-a12b:free",
     "liquid/lfm-2.5-2.6b:free",
-    # nemotron-3.5-super-vl: 120B MoE (12B active), free tier available on OpenRouter
-    "nvidia/nemotron-3.5-super-vl:free",
 ]
 
 # Per-platform character limits, mirrored from bot._PLATFORM_CHAR_LIMITS.
@@ -115,6 +114,14 @@ def _clamp(text: str, limit: int) -> str:
     return cut.strip() + "..."
 
 
+def _brand_note(brand: str) -> str:
+    """Short descriptor used in the caption system prompt."""
+    return {
+        "The Nine Stitches": "a brand about digital wellbeing and intentional creation",
+        "Wilma / Digital Guardian": "a parent's personal account about digital wellbeing and intentional family routines",
+    }.get(brand, "a brand about digital wellbeing")
+
+
 def tailor(
     master_reflection: str,
     platform: str,
@@ -123,6 +130,8 @@ def tailor(
     timeout: float = 45.0,
     retries: int = 2,
     lens: str = "",
+    brand: str = "The Nine Stitches",
+    voice: Optional[str] = None,
 ) -> Optional[str]:
     """Tailor a master reflection for one platform.
 
@@ -142,10 +151,11 @@ def tailor(
     budget = max(80, limit - 120)
     rules = PLATFORM_RULES.get(p, "Short, on-brand, end with a question.")
 
+    brand_note = _brand_note(brand)
+    voice_line = f" Voice: {voice}" if voice else ""
     system = (
-        "You write social media captions for The Nine Stitches, a brand about "
-        "digital wellbeing and intentional creation. Voice: direct, warm, "
-        "anti-cliche, no corporate speak. Never use the word 'delve'.\n"
+        f"You write social media captions for {brand}, {brand_note}.{voice_line} "
+        "Voice: direct, warm, anti-cliche, no corporate speak. Never use the word 'delve'.\n"
         f"Platform: {p}. Rules: {rules}\n"
         + (f"Editorial lens for this post: {lens.strip()}\n" if lens.strip() else "")
         + f"Return ONLY the caption text, under {budget} characters. "
@@ -192,6 +202,9 @@ def tailor(
                 if resp.status_code == 429:
                     last_err = f"{mdl} rate-limited (429)"
                     break  # try the next model rather than waiting
+                if resp.status_code == 404:
+                    last_err = f"{mdl} model not found (404)"
+                    break
                 if resp.status_code in (500, 502, 503):
                     last_err = f"{mdl} {resp.status_code}"
                     if attempt < retries:
@@ -228,6 +241,134 @@ def tailor(
 
     if last_err:
         print(f"  ⚠ OpenRouter unavailable ({last_err}) — using deterministic editor")
+    return None
+
+
+def finish_or_shorten(
+    source: str,
+    platform: str,
+    max_chars: Optional[int] = None,
+    model: Optional[str] = None,
+    timeout: float = 45.0,
+    retries: int = 2,
+    lens: str = "",
+    brand: str = "The Nine Stitches",
+    voice: Optional[str] = None,
+    draft: bool = False,
+) -> Optional[str]:
+    """Finish/tighten a draft, or write a caption from a reflection.
+
+    Second-chance path for the Wilma ladder. If `draft` is true, the source
+    is a first-attempt caption that may be truncated or off-length; finish or
+    tighten it. Otherwise the source is the master reflection. Returns a
+    complete caption under the platform budget, or None when every model
+    fails so the caller can use the deterministic editor.
+    """
+    if not source or not source.strip():
+        return None
+    if not configured():
+        return None
+
+    p = platform.lower()
+    limit = max_chars or PLATFORM_LIMITS.get(p, 1800)
+    budget = max(80, limit - 120)
+    rules = PLATFORM_RULES.get(p, "Short, on-brand, end with a question.")
+    brand_note = _brand_note(brand)
+    voice_line = f" Voice: {voice}" if voice else ""
+
+    if draft:
+        task = (
+            "The text below is a draft caption. Finish it, extend it just enough, "
+            f"or tighten it so it is complete and under {budget} characters. "
+            "Keep its concrete scene, mechanism, action, and closing question. "
+            "Do not add new facts or links. Return ONLY the caption text. "
+            "No preamble, labels, markdown, or commentary. Finish every sentence; "
+            "do not end mid-clause."
+        )
+    else:
+        task = (
+            "The text below is the source reflection. Write a complete "
+            f"{p} caption under {budget} characters. Keep the concrete scene, "
+            "mechanism, action, and closing question. Do not add new facts or "
+            "links. Return ONLY the caption text. No preamble, labels, markdown, "
+            "or commentary. Finish every sentence; do not end mid-clause."
+        )
+
+    system = (
+        f"You write social media captions for {brand}, {brand_note}.{voice_line} "
+        "Voice: direct, warm, anti-cliche, no corporate speak. Never use the word 'delve'.\n"
+        f"Platform: {p}. Rules: {rules}\n"
+        + (f"Editorial lens for this post: {lens.strip()}\n" if lens.strip() else "")
+        + task
+    )
+    user = f"Text:\n{source.strip()}\n"
+
+    chain = [model] if model else list(MODEL_CHAIN)
+    # A second-chance caption is short; a smaller cap avoids the reasoning
+    # model spending the whole budget and returning a partial completion.
+    max_tokens = 512 if p == "bluesky" else 1024
+    last_err: Optional[str] = None
+
+    for mdl in chain:
+        for attempt in range(retries + 1):
+            try:
+                resp = requests.post(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {_api_key()}",
+                        "HTTP-Referer": "https://github.com/iyeque/ig-autobot",
+                        "X-Title": "ig-autobot",
+                    },
+                    json={
+                        "model": mdl,
+                        "messages": [
+                            {"role": "system", "content": system},
+                            {"role": "user", "content": user},
+                        ],
+                        "max_tokens": max_tokens,
+                        "temperature": 0.4,
+                    },
+                    timeout=timeout,
+                )
+                if resp.status_code == 402:
+                    last_err = "openrouter 402 (no credits)"
+                    break
+                if resp.status_code == 429:
+                    last_err = f"{mdl} rate-limited (429)"
+                    break
+                if resp.status_code == 404:
+                    last_err = f"{mdl} model not found (404)"
+                    break
+                if resp.status_code in (500, 502, 503):
+                    last_err = f"{mdl} {resp.status_code}"
+                    if attempt < retries:
+                        time.sleep(5 * (attempt + 1))
+                        continue
+                    break
+                resp.raise_for_status()
+                data = resp.json()
+                choice = (data.get("choices") or [{}])[0]
+                if choice.get("finish_reason") == "length":
+                    last_err = f"{mdl} truncated (finish_reason=length)"
+                    break
+                text = choice.get("message", {}).get("content")
+                if not text:
+                    last_err = f"{mdl} empty response"
+                    break
+                text = _strip_meta(text).strip()
+                if not text:
+                    last_err = f"{mdl} empty after cleaning"
+                    break
+                return _clamp(text, limit)
+            except requests.RequestException as e:
+                last_err = f"{mdl} {type(e).__name__}: {e}"
+                if attempt < retries:
+                    time.sleep(5 * (attempt + 1))
+                    continue
+                break
+
+    if last_err:
+        print(f"  ⚠ OpenRouter second-chance unavailable ({last_err}) — using deterministic editor")
     return None
 
 

@@ -399,6 +399,21 @@ _WILMA_MIN_CAPTION = {
     "facebook": 200,
 }
 
+_WILMA_BRAND = "Wilma / Digital Guardian"
+_WILMA_VOICE = "First-person, warm, plain, anti-lecture; a parent of one 2-year-old daughter; never preach or lecture."
+
+
+_WILMA_CTA_ONLY_MARKERS = (
+    "want to read more",
+    "check out my linkedin",
+    "read the rest on linkedin",
+    "read more on linkedin",
+    "continue reading on linkedin",
+    "full post on linkedin",
+    "follow for more",
+    "digitalguardianwellness.org",
+)
+
 
 def _wilma_caption_complete(text: str) -> bool:
     """True only if the caption BODY ends with terminal punctuation.
@@ -415,7 +430,11 @@ def _wilma_caption_complete(text: str) -> bool:
     lines = text.rstrip().splitlines()
     while lines:
         tail = lines[-1].strip()
-        if not tail or all(w.startswith("#") for w in tail.split()):
+        cta_only = (
+            len(tail) < 300
+            and any(marker in tail.lower() for marker in _WILMA_CTA_ONLY_MARKERS)
+        )
+        if not tail or all(w.startswith("#") for w in tail.split()) or cta_only:
             lines.pop()
             continue
         break
@@ -530,6 +549,200 @@ def _wilma_finish_linkedin(body: str, pillar: str, topic: str, limit: int = 2000
     return f"{text}{suffix}"
 
 
+
+
+def _truncate_wilma_caption(text: str, p: str, limit: int) -> str:
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 3].rsplit(".", 1)
+    if len(cut) == 2 and len(cut[0]) > limit - 300:
+        final_cap = cut[0].rstrip() + "..."
+    else:
+        final_cap = text[: limit - 3] + "..."
+    print(f"  ⚠ {p.upper()} caption truncated to {len(final_cap)} chars (hard limit {limit})")
+    return final_cap
+
+
+def _assemble_wilma_candidate(candidate: str, p: str, post_data: dict, hard_limit: int) -> str:
+    final_cap = clean_caption_formatting(candidate)
+    final_cap = _enforce_wilma_persona(final_cap)
+    if p == "linkedin":
+        final_cap = _wilma_finish_linkedin(
+            final_cap, post_data.get("pillar", ""), post_data.get("topic", ""),
+            hard_limit,
+        )
+    elif p == "bluesky":
+        final_cap = _strip_bluesky_cta(final_cap) + "\n\nWant to read more?... check out my LinkedIn"
+    return _truncate_wilma_caption(final_cap, p, hard_limit)
+
+
+def _wilma_caption_problem(text: str, p: str) -> str | None:
+    from scripts.brand_guardian import has_agent_leak, AGENT_LEAK_PATTERNS
+    hits = has_agent_leak(text, patterns=AGENT_LEAK_PATTERNS)
+    if hits:
+        return "agent leak"
+    if not _wilma_caption_complete(text):
+        return "truncated/incomplete"
+    if len(text) < _WILMA_MIN_CAPTION.get(p.lower(), 0):
+        return "too short"
+    return None
+
+
+def _wilma_try_candidate(candidate: str, source: str, p: str, post_data: dict, hard_limit: int):
+    # Check the draft before appending the platform CTA/tags, otherwise a
+    # mid-sentence cut can be masked by a closing line and shipped.
+    if not _wilma_caption_complete(candidate):
+        return candidate, source, "truncated/incomplete"
+    final_cap = _assemble_wilma_candidate(candidate, p, post_data, hard_limit)
+    return final_cap, source, _wilma_caption_problem(final_cap, p)
+
+
+def _reflection_body(master_reflection: str, hard_limit: int) -> str | None:
+    """Build a complete-body caption from the master reflection.
+
+    Uses only sentences that already end in terminal punctuation, so the
+    last-resort caption cannot reintroduce a truncated sentence. Leaves room
+    for the concrete line, CTA, and tags added by the platform assembler.
+    """
+    text = (master_reflection or "").strip()
+    if len(text) < 200:
+        return None
+    body_budget = max(200, int(hard_limit * 0.6))
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    complete = [
+        s.strip() for s in sentences
+        if s.strip().endswith((".", "!", "?", "…", '"', "”", ")"))
+    ]
+    if not complete:
+        return None
+    body = ""
+    for sentence in complete:
+        candidate = (body + " " + sentence).strip()
+        if len(candidate) > body_budget:
+            break
+        body = candidate
+    return body or None
+
+
+def _wilma_template_caption(
+    post_data: dict,
+    p: str,
+    hard_limit: int,
+    master_reflection: str | None = None,
+) -> str:
+    """Last-resort caption, preferring the master reflection over a topic template."""
+    bodies = []
+    reflection_body = _reflection_body(master_reflection, hard_limit)
+    if reflection_body:
+        bodies.append(reflection_body)
+    bodies.append(_deterministic_wilma_reflection(post_data.get("topic", "")))
+
+    fallback = None
+    for src in bodies:
+        final_cap = _enforce_wilma_persona(src)
+        if p == "linkedin":
+            final_cap = _wilma_finish_linkedin(
+                final_cap, post_data.get("pillar", ""), post_data.get("topic", ""),
+                hard_limit,
+            )
+        elif p == "bluesky":
+            final_cap = _strip_bluesky_cta(final_cap) + "\n\nWant to read more?... check out my LinkedIn"
+        final_cap = _truncate_wilma_caption(final_cap, p, hard_limit)
+        if fallback is None:
+            fallback = final_cap
+        if _wilma_caption_problem(final_cap, p) is None:
+            return final_cap
+    # Both sources failed validation; still return the topic-based caption
+    # rather than leaving the platform without a post.
+    return fallback or _truncate_wilma_caption(
+        _enforce_wilma_persona(_deterministic_wilma_reflection(post_data.get("topic", ""))),
+        p, hard_limit,
+    )
+
+
+def _wilma_choose_caption(
+    p: str,
+    post_data: dict,
+    hard_limit: int,
+    make_template,
+    get_ai,
+    get_second_chance,
+    get_local_editor,
+):
+    """AI -> second-chance AI -> local editor -> template, in that order."""
+    getters = (
+        ("ai", get_ai),
+        ("second-chance", get_second_chance),
+        ("local-editor", get_local_editor),
+    )
+    last_problem = "no candidate"
+    for source, getter in getters:
+        try:
+            candidate = getter()
+        except Exception as exc:
+            last_problem = f"{source} error: {exc}"
+            print(f"  ⚠ {p.upper()} {source} candidate failed ({exc})")
+            continue
+        if candidate is None:
+            last_problem = f"{source} unavailable"
+            continue
+        final_cap, used_source, problem = _wilma_try_candidate(
+            candidate, source, p, post_data, hard_limit
+        )
+        if problem is None:
+            return final_cap, used_source
+        last_problem = problem
+        print(f"  ⚠ {p.upper()} {source} caption rejected ({problem}) — trying next source")
+    final_cap = make_template()
+    print(f"  ⚠ {p.upper()} caption rejected ({last_problem}) — using last-resort caption")
+    return final_cap, "last-resort"
+
+
+def _wilma_select_caption(
+    master_reflection: str,
+    p: str,
+    max_c: int,
+    post_data: dict,
+    hard_limit: int,
+    orc,
+    ai_verify,
+):
+    """Build the ladder getters and select a caption for one platform."""
+    state = {"tailored": None}
+
+    def get_ai():
+        if orc is None or not orc.configured():
+            return None
+        state["tailored"] = orc.tailor(
+            master_reflection, p, max_c,
+            brand=_WILMA_BRAND, voice=_WILMA_VOICE,
+        )
+        return state["tailored"]
+
+    def get_second_chance():
+        if orc is None or not orc.configured():
+            return None
+        source = state["tailored"] if state["tailored"] is not None else master_reflection
+        return orc.finish_or_shorten(
+            source, p, max_c,
+            brand=_WILMA_BRAND, voice=_WILMA_VOICE,
+            draft=state["tailored"] is not None,
+        )
+
+    def get_local_editor():
+        return ai_verify(master_reflection, p, max_c)
+
+    return _wilma_choose_caption(
+        p,
+        post_data,
+        hard_limit,
+        make_template=lambda: _wilma_template_caption(
+                        post_data, p, hard_limit, master_reflection
+                    ),
+        get_ai=get_ai,
+        get_second_chance=get_second_chance,
+        get_local_editor=get_local_editor,
+    )
 
 
 def _generate_wilma_reflection(post_data: dict) -> str:
@@ -1263,7 +1476,7 @@ def main():
             pending["carousel"] = []
             _save_pending(state, pending)
 
-        # --- 2. CAPTION GENERATION (deterministic local editing) ---
+        # --- 2. CAPTION GENERATION (AI -> second-chance -> local editor -> template) ---
         # The master reflection is generated above, before the captions and
         # the carousel handoff, so everything uses the same source.
         bundle_captions = {}
@@ -1285,10 +1498,12 @@ def main():
                     print(f"  ⚠ {p.upper()}: reflection too thin — using deterministic source")
                     master_reflection = _deterministic_wilma_reflection(post_data.get("topic", ""))
 
-                # Prefer OpenRouter for tailoring (fast, free, saves AI Horde
-                # kudos for image generation). Fall back to the deterministic
-                # local editor when it is unavailable.
-                tailored_cap = None
+                # Caption ladder: AI -> second-chance AI -> deterministic local
+                # editor on the master reflection -> template. The template is
+                # only for an empty/thin reflection or total model failure; it
+                # must not replace the original reflection early.
+                hard_limit = hard_total_limits.get(p.lower(), 2000)
+                _orc = None
                 try:
                     _scripts_dir = os.path.join(
                         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"
@@ -1296,54 +1511,19 @@ def main():
                     if _scripts_dir not in sys.path:
                         sys.path.insert(0, _scripts_dir)
                     import openrouter_captions as _orc  # type: ignore[import-not-found]
-                    if _orc.configured():
-                        tailored_cap = _orc.tailor(master_reflection, p, max_c)
                 except Exception as _orc_exc:
                     print(f"  ⚠ OpenRouter unavailable for {p} ({_orc_exc})")
 
-                if tailored_cap is None:
-                    tailored_cap = _ai_verify_caption(master_reflection, p, max_c)
-                if tailored_cap is None:
-                    raise ValueError("AI editor returned None")
-                final_cap = clean_caption_formatting(tailored_cap)
-                final_cap = _enforce_wilma_persona(final_cap)
-
-                if p == "linkedin":
-                    final_cap = _wilma_finish_linkedin(
-                        final_cap, post_data.get("pillar", ""), post_data.get("topic", ""),
-                        hard_total_limits[p],
-                    )
-                elif p == "bluesky":
-                    final_cap = _strip_bluesky_cta(final_cap) + "\n\nWant to read more?... check out my LinkedIn"
-
-                limit = hard_total_limits.get(p.lower(), 2000)
-                if len(final_cap) > limit:
-                    cut = final_cap[: limit - 3].rsplit(".", 1)
-                    if len(cut) == 2 and len(cut[0]) > limit - 300:
-                        final_cap = cut[0].rstrip() + "..."
-                    else:
-                        final_cap = final_cap[: limit - 3] + "..."
-                    print(f"  ⚠ {p.upper()} caption truncated to {len(final_cap)} chars (hard limit {limit})")
-
-                # Leak gate: a model refusal or meta-answer must never ship.
-                # day_41's LinkedIn caption began "I don't have real-time
-                # access to individual user data..." and ended "Would you like
-                # me to help you create a more detailed survey?".
-                from scripts.brand_guardian import has_agent_leak, AGENT_LEAK_PATTERNS
-                hits = has_agent_leak(final_cap, patterns=AGENT_LEAK_PATTERNS)
-                incomplete = not _wilma_caption_complete(final_cap)
-                if hits or incomplete or len(final_cap) < _WILMA_MIN_CAPTION.get(p.lower(), 0):
-                    reason = hits or ("truncated/incomplete" if incomplete else "too short")
-                    print(f"  ⚠ {p.upper()} caption rejected ({reason}) — using deterministic")
-                    src = _deterministic_wilma_reflection(post_data.get("topic", ""))
-                    final_cap = _enforce_wilma_persona(src)
-                    if p == "linkedin":
-                        final_cap = _wilma_finish_linkedin(
-                            final_cap, post_data.get("pillar", ""), post_data.get("topic", ""),
-                            hard_total_limits[p],
-                        )
-                    elif p == "bluesky":
-                        final_cap = _strip_bluesky_cta(final_cap) + "\n\nWant to read more?... check out my LinkedIn"
+                final_cap, chosen_source = _wilma_select_caption(
+                    master_reflection,
+                    p,
+                    max_c,
+                    post_data,
+                    hard_limit,
+                    _orc,
+                    _ai_verify_caption,
+                )
+                print(f"  ✓ Caption for {p}: {len(final_cap)} chars (source={chosen_source})")
 
                 bundle_captions[p] = final_cap
                 pending["bundle_captions"][p] = final_cap
