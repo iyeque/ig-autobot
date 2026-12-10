@@ -32,7 +32,7 @@
     "type": "TOFU",
     "audience": "All",
     "cta": "Tag someone",
-    "topic": "I tracked my screen time for 30 days. The number shocked my team.",
+    "topic": "What 30 days of screen-time data taught me about my own habits",
     "graphics": "Data visualization of screen-time reduction"
   },
   {
@@ -77,8 +77,8 @@
     "type": "MOFU",
     "audience": "Family",
     "cta": "Share",
-    "topic": "How we reclaimed our morning routine without throwing phones out",
-    "graphics": "Sunrise kitchen scene with books instead of screens"
+    "topic": "The 10-minute kitchen rule that replaced our morning scramble",
+    "graphics": "Sunrise kitchen scene with a phone-free table"
   },
   {
     "day": 10,
@@ -131,7 +131,7 @@
     "type": "TOFU",
     "audience": "Kids/Teens",
     "cta": "Save",
-    "topic": "3 text scams that look harmless until they ask for your password",
+    "topic": "3 text scams that look harmless: a delivery fee, a school verification, a package hold",
     "graphics": "Text message bubbles with red warning overlays"
   },
   {
@@ -203,8 +203,8 @@
     "type": "MOFU",
     "audience": "All",
     "cta": "Comment",
-    "topic": "Monday morning without alarms: the week we tried and what broke",
-    "graphics": "Alarm clock crossed out with sunrise background"
+    "topic": "What Monday morning looks like when the charger is in the kitchen",
+    "graphics": "Kitchen charging station with a Monday sunrise"
   },
   {
     "day": 24,
@@ -257,8 +257,8 @@
     "type": "TOFU",
     "audience": "Kids/Teens",
     "cta": "Save",
-    "topic": "3 quick scam checks for teens before they click",
-    "graphics": "Wilma visual metaphor for TOFU content about 3 quick scam checks for teens before the..."
+    "topic": "The one text rule that stopped my teen from tapping a link",
+    "graphics": "Text message bubble with a link warning and a teen's thumb"
   },
   {
     "day": 30,
@@ -266,8 +266,8 @@
     "type": "TOFU",
     "audience": "Family",
     "cta": "Comment",
-    "topic": "Why morning phone rules matter more than night rules",
-    "graphics": "Wilma visual metaphor for TOFU content about Why morning phone rules matter more than..."
+    "topic": "The morning rule that worked: phones in the kitchen until after breakfast",
+    "graphics": "Phones in a kitchen basket until after breakfast"
   },
   {
     "day": 31,
@@ -311,8 +311,8 @@
     "type": "TOFU",
     "audience": "Professionals",
     "cta": "Share",
-    "topic": "Why I still keep a notebook even though every part of my life runs on apps",
-    "graphics": "Wilma visual metaphor for TOFU content about Why I still keep a notebook even though ..."
+    "topic": "The notebook habit that kept my product work human",
+    "graphics": "Open notebook next to a laptop and a toddler drawing"
   },
   {
     "day": 36,
@@ -329,8 +329,8 @@
     "type": "TOFU",
     "audience": "Kids/Teens",
     "cta": "Save",
-    "topic": "One charger rule that fixed our morning chaos",
-    "graphics": "Wilma visual metaphor for TOFU content about One charger rule that fixed our morning ..."
+    "topic": "The charger rule that fixed our morning chaos: one station, one time",
+    "graphics": "One charging station in the kitchen, morning light"
   },
   {
     "day": 38,
@@ -437,8 +437,8 @@
     "type": "BOFU",
     "audience": "Kids/Teens",
     "cta": "Save",
-    "topic": "The gray-space trick that cut our family screen battles by half",
-    "graphics": "Wilma visual metaphor for BOFU content about The gray-space trick that cut our family..."
+    "topic": "The gray-space trick that turned our calendar into a focus block",
+    "graphics": "Calendar with gray focus blocks and a kitchen table"
   },
   {
     "day": 50,

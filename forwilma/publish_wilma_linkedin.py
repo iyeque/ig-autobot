@@ -285,7 +285,10 @@ def publish_carousel_linkedin(image_paths, caption, author_urn, access_token):
     post_resp = requests.post(post_url, json=post_payload, headers=headers)
     if post_resp.status_code == 201:
         print('✅ LinkedIn carousel post created successfully via REST API!')
-        return True
+        # Return the response body so the dedicated carousel publisher can
+        # record the post id/urn in the A/B ledger. The daily publisher
+        # ignores the return value.
+        return post_resp.json()
     else:
         raise RuntimeError(f'LinkedIn carousel publish failed: {post_resp.status_code} {post_resp.text}')
 

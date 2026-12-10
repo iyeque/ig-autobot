@@ -36,6 +36,21 @@ BG_PROMPTS = [
     "sunlit window with sheer curtain and soft greenery, warm cream light, airy minimalist, gentle calm, open center, no text, no words, no letters",
 ]
 
+# Variant B is the A/B arm. It changes only the background treatment; the
+# slide text and caption stay identical so the comparison is clean.
+BG_PROMPTS_B = [
+    "quiet study at dusk with a warm lamp, deep teal and cream palette, calm minimal, open center space, no text, no words, no letters",
+    "close-up of a parent's hands around a warm mug beside a child's crayon drawing on a wooden table, soft afternoon light, cream and sand palette, airy, open center, no text, no words, no letters",
+    "rain-streaked window with soft city bokeh at blue hour, muted teal and warm light, calm minimalist, open center, no text, no words, no letters",
+    "soft abstract gradient of dusk blue, warm sand and pale sage, gentle grain, minimal calm texture, airy, open center, no text, no words, no letters",
+    "sunlit kitchen corner with a single bowl and a folded cloth, warm morning light, cream and pale wood, airy, open center, no text, no words, no letters",
+]
+
+
+def _bg_prompts_for_variant(variant: str) -> list[str]:
+    """Return the background prompt set for an A/B arm."""
+    return BG_PROMPTS_B if str(variant).lower() == "b" else BG_PROMPTS
+
 CREAM = (245, 242, 235)     # matches Wilma's BG
 TEXT = (18, 18, 18)         # matches Wilma's TEXT_COLOR
 FOOT = (90, 85, 78)         # matches Wilma's FOOTER_COLOR
@@ -127,7 +142,8 @@ def _render_slide(bg: Image.Image, text: str, idx: int, footer: str, is_cta: boo
 
 
 def generate_carousel_cloudflare_wilma(topic: str, footer_text: str, timestamp: str,
-                                       slide_texts: List[str]) -> Optional[List[str]]:
+                                       slide_texts: List[str],
+                                       variant: str = "a") -> Optional[List[str]]:
     account_id = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
     token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     if not account_id or not token or len(slide_texts) != 5:
@@ -135,9 +151,10 @@ def generate_carousel_cloudflare_wilma(topic: str, footer_text: str, timestamp: 
     try:
         os.makedirs("images", exist_ok=True)
         paths = []
+        prompts = _bg_prompts_for_variant(variant)
         for i, text in enumerate(slide_texts):
             try:
-                bg = _cf_background(BG_PROMPTS[i], account_id, token)
+                bg = _cf_background(prompts[i], account_id, token)
             except Exception as e:
                 # One failed slide must not throw away the Cloudflare images
                 # already rendered for the rest of the deck. Render only this

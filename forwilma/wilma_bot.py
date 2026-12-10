@@ -17,7 +17,7 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import requests
@@ -25,6 +25,8 @@ from pathlib import Path
 BASE_DIR = Path(__file__).parent.parent
 FORWILMA_DIR = Path(__file__).parent
 sys.path.append(str(BASE_DIR))
+sys.path.insert(0, str(BASE_DIR / "scripts"))
+
 
 # Load .env if not already loaded (for local testing)
 from dotenv import load_dotenv
@@ -39,7 +41,6 @@ try:
         _write_output_jpg,
         add_static_text_overlay,
         generate_reel,
-        generate_wilma_carousel,
         apply_logo_watermark,
         _ai_verify_caption,
         _generate_text_ai_horde,
@@ -91,9 +92,6 @@ except Exception as _e:
     def _fallback_generate_caption(*_args, **_kwargs):
         return ""
 
-    def _fallback_generate_carousel(*_args, **_kwargs):
-        return []
-
     def _fallback_sanitize_image_prompt(prompt: str) -> str:
         return (prompt or "").strip()
 
@@ -129,7 +127,6 @@ except Exception as _e:
     apply_logo_watermark = _fallback_add_logo
     generate_reel = _fallback_generate_reel
     generate_caption = _fallback_generate_caption
-    generate_wilma_carousel = _fallback_generate_carousel
     _generate_text_ai_horde = _fallback_generate_text_ai_horde
     _generate_image_ai_horde = _fallback_generate_image_ai_horde
     sanitize_image_prompt = _fallback_sanitize_image_prompt
@@ -150,6 +147,18 @@ SCHEDULE_FILE = FORWILMA_DIR / "schedule.json"
 STATE_FILE = FORWILMA_DIR / "state.json"
 WILMA_IMAGES_DIR = FORWILMA_DIR / "images"
 LOGO_PATH = FORWILMA_DIR / "DG Logo.png"
+
+# Cloudflare hero-image ledger: regular (non-carousel) Wilma posts use a
+# Cloudflare background as the primary source. When a topic has been used
+# before, a small atmospheric variant keeps the image from repeating.
+CLOUDFLARE_USED_IMAGES = FORWILMA_DIR / "cloudflare_used_heroes.json"
+CLOUDFLARE_HERO_VARIANTS = [
+    "at dusk",
+    "in soft rain",
+    "in morning mist",
+    "with a single plant",
+    "in warm window light",
+]
 
 # Mission Context for AI
 DIGITAL_GUARDIAN_MISSION = (
@@ -240,6 +249,33 @@ _WILMA_REFLECTION_BODIES = [
         "to feel like we were living together instead of next to each other.\n\n"
         "What does \"enough\" look like in your house?"
     ),
+    (
+        """A message last week looked like it was from a courier. It knew the street, the window, and the exact fee it wanted. My first instinct was to tap the link because the story was too specific to be fake. That specificity was the trick. The real courier would not have needed a password or a payment before the package was delivered. I stopped, opened the app, and checked the order there. Nothing arrived, but nothing was taken either.
+
+The lesson was not to be afraid of every message. It was to separate the story from the request. A specific detail can make a fake message feel real; the safe move is to verify the request in the app, not in the message.
+
+What is the last "urgent" message you checked before you tapped?"""
+    ),
+    (
+        """I used to open my phone before I was fully awake. The first thing I saw was a notification, and by the time I had answered it, the day had already started without me. The phone was not the problem; it was the first thing I reached for when I was tired. I started putting the phone in the kitchen the night before, not because I was trying to be disciplined, but because I wanted the first ten minutes of my day to be mine. The morning was quieter. I read one page of a book, made coffee, and let the house wake up slowly. The phone came back later, and the day felt less like a series of pings.
+
+What is the first thing you reach for when you wake up?"""
+    ),
+    (
+        """I tracked our screen time for thirty days. The number was not what I expected. It was not the total that mattered; it was the shape of the day. The phone was not being used all the time. It was being used in small, repeated bursts: a check before dinner, a scroll in the car, a few minutes at bedtime. The total hid the pattern. When we looked at the time of day instead of the total, the fix became clearer: one evening window, one car rule, one bedroom rule. The data did not scold us; it showed us where the small choices were piling up.
+
+What does the time of day tell you about your own screen habits?"""
+    ),
+    (
+        """The feature nobody asked for became the one we kept building. It was not the flashy upgrade; it was the quiet reminder that appeared when a boundary was about to be crossed. I had assumed people would want more control, more data, more settings. What they wanted was a gentler nudge at the moment it mattered. The first version was clumsy, and we changed it after watching someone ignore it. The lesson was not to build more; it was to pay attention to the moment the tool was supposed to help. That changed the roadmap more than any customer request.
+
+What is the quiet feature you wish a tool you use already had?"""
+    ),
+    (
+        """The ten-minute evening reset replaced our family argument loop. It was not a lecture or a new rule; it was a small ritual. After dinner, everyone put their phone in the kitchen, including me. We spent ten minutes on one question: what is one thing that went well today, and one thing that was hard? The first few nights were awkward. The phones were silent, and the silence felt loud. By the end of the week, the argument had moved from the table to a quieter place. The reset did not fix everything, but it gave us a place to start.
+
+What is one question your family could answer in ten minutes?"""
+    ),
 ]
 
 
@@ -288,6 +324,67 @@ def _deterministic_wilma_reflection(topic: str, trim_one: bool = False) -> str:
 def _clean_wilma_fallback(topic: str) -> str:
     """Clean deterministic reflection — no leaked templates, safe for publish."""
     return _deterministic_wilma_reflection(topic, trim_one=True)
+
+
+# --- Theme ledger: catches repeated angles before they become another
+# "morning phone rules" or "3 text scams" post. The schedule edits are the
+# primary fix; this ledger records what has actually gone out so the next
+# topic can be checked against it.
+USED_THEMES_FILE = FORWILMA_DIR / "used_themes.json"
+_WILMA_THEME_KEYS = (
+    ("safety", ("scam", "phish", "permission", "password", "courier", "verify", "link")),
+    ("morning", ("morning", "alarm", "breakfast", "scramble", "school", "phone-free")),
+    ("bedroom", ("bedroom", "bedtime", "charger", "sleep", "nightstand")),
+    ("focus", ("notification", "focus", "deep work", "distraction", "attention")),
+    ("data", ("screen time", "tracked", "data", "hours", "thirty days", "30 days")),
+    ("builder", ("guardd", "feature", "building", "product", "toddler", "notebook")),
+    ("family", ("family", "balance", "dinner", "juggling", "table", "home")),
+    ("evening", ("evening", "reset", "wind-down", "walk")),
+)
+
+
+def _wilma_theme_key(topic: str) -> str:
+    t = (topic or "").lower()
+    for key, words in _WILMA_THEME_KEYS:
+        if any(word in t for word in words):
+            return key
+    return "general"
+
+
+def _load_used_themes() -> list[dict]:
+    try:
+        data = json.loads(USED_THEMES_FILE.read_text(encoding="utf-8"))
+        used = data.get("used", [])
+        return used if isinstance(used, list) else []
+    except Exception:
+        return []
+
+
+def _save_used_themes(used: list[dict]) -> None:
+    USED_THEMES_FILE.parent.mkdir(parents=True, exist_ok=True)
+    USED_THEMES_FILE.write_text(
+        json.dumps({"used": used[-100:]}, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+
+def _record_used_theme(post_id: str, topic: str) -> None:
+    used = _load_used_themes()
+    used.append({
+        "post_id": post_id,
+        "topic": topic,
+        "theme": _wilma_theme_key(topic),
+        "created": datetime.now().isoformat(),
+    })
+    _save_used_themes(used)
+
+
+def _theme_repeat_count(topic: str, lookback: int = 6) -> int:
+    theme = _wilma_theme_key(topic)
+    return sum(
+        1 for entry in _load_used_themes()[-lookback:]
+        if entry.get("theme") == theme
+    )
 
 
 # Minimum acceptable caption length per platform. A thin caption is not a post:
@@ -562,6 +659,32 @@ def _write_state(state):
         os.fsync(f.fileno())
     os.replace(tmp_path, STATE_FILE)
 
+def _write_last_regular_post(bundle: dict) -> None:
+    """Write the regular post the Fri/Sun carousel workflow must derive from.
+
+    The daily generator owns the hero, reflection and captions; the carousel
+    workflow owns the carousel. This file is the handoff between them and
+    prevents the carousel from falling back to a stale or unrelated bundle.
+    """
+    payload = {
+        "post_id": bundle.get("post_id"),
+        "timestamp": bundle.get("timestamp"),
+        "image": bundle.get("image"),
+        "master_reflection": bundle.get("master_reflection") or "",
+        "captions": bundle.get("captions") or {},
+        "topic": bundle.get("topic") or "",
+        "pillar": bundle.get("pillar") or "",
+        "type": bundle.get("type") or "",
+        "audience": bundle.get("audience") or "All",
+        "platforms_posted": bundle.get("platforms_posted") or [],
+        "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+    }
+    tmp_path = FORWILMA_DIR / "last_regular_post.json.tmp"
+    tmp_path.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    os.replace(tmp_path, FORWILMA_DIR / "last_regular_post.json")
+
 # --- Pending-bundle helpers for mid-run failure recovery ---
 def _save_pending(state, pending_data):
     state["pending_bundle"] = pending_data
@@ -584,6 +707,10 @@ def _try_resume_pending_wilma(state, platforms):
     if not pending:
         return False
 
+    # Carousels are owned by the Fri/Sun carousel workflow. Never resume a
+    # stale carousel into the regular bundle; regenerate it from the handoff.
+    pending["carousel"] = []
+
     print(f"\n🔄 Resuming pending Wilma bundle: {pending.get('post_id')}")
 
     image_ok = pending.get("image") and os.path.exists(pending["image"])
@@ -603,46 +730,35 @@ def _try_resume_pending_wilma(state, platforms):
                 raw_image = pending["image"]
                 print(f"  ♻️ Reusing existing Wilma image for resume: {raw_image}")
             else:
-                print("⚠ No image available for resume; proceeding caption-only.")
-                pending["image"] = None
-                _save_pending(state, pending)
-                return False
+                print("⚠ No image available for resume; generating a new one...")
+                cloudflare_hero_path = (
+                    f"images/cloudflare_hero_{pending['post_id']}_"
+                    f"{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg"
+                )
+                raw_image, image_source = _generate_wilma_hero_image(
+                    image_prompt,
+                    post.get("topic", ""),
+                    pending["post_id"],
+                    cloudflare_hero_path,
+                )
+                if not raw_image:
+                    print("⚠ Image generation failed; proceeding caption-only.")
+                    pending["image"] = None
+                    _save_pending(state, pending)
+                    return False
+                print(f"  ✓ Resume image generated ({image_source}): {raw_image}")
 
             processed = _write_output_jpg(raw_image, "temp_output.jpg")
             apply_logo_watermark("temp_output.jpg", str(LOGO_PATH))
             add_static_text_overlay("temp_output.jpg", post["topic"])
             shutil.copy("temp_output.jpg", pending["image"])
 
-            master_system = f"""You are the lead strategist for Digital Guardian, writing as Wilma. Mission: {DIGITAL_GUARDIAN_MISSION}
-            Voice rules:
-            - Empathetic, authoritative, research-backed, and relatable. Never preachy.
-            - Write like a founder who has lived the tension between "scary tech" and healthy family life.
-            - Use real references when relevant: American Academy of Pediatrics, University of Michigan, etc.
-            - Keep language plain and warm. Personal and vulnerable in Builder content; practical and direct in educational content.
-            - Every claim should feel earned by story or result, not guru lecture.
-            - End with a single, low-friction engagement hook. No jargon, no marketing fluff, no AI-isms.
-            - CRITICAL: Wilma has ONE daughter, age 2. When content involves children, frame examples ONLY around her 2-year-old daughter, OR use generic collective terms like "kids," "children," or "families." NEVER invent stories about other specific children with different ages. NEVER say "my 4-year-old," "my 5-year-old," or any age other than 2.
-            - If the topic implies a different age, adapt it to her 2-year-old daughter or use a generic framing.
-            - Stay in the digital wellness lane 80% of the time. Cross-venture content is allowed only in Builder posts as founder-life context, never as standalone promo.
-            - For Bluesky: keep it tighter and conversational, end with the fixed CTA line only.
-            - For LinkedIn: keep it longer and platform-native, but still avoid mid-thought cutoffs.
-            Write a complete, polished post about the topic below. Finish every sentence. Do not trail off mid-thought.
-            """
-            master_system += "\n" + WILMA_REFLECTION_SYSTEM
-            reflection_attempts = 2
-            master_reflection = ""
-            for _ in range(reflection_attempts):
-                master_reflection = _generate_text_ai_horde(
-                    f"Topic: {post['topic']}\nAudience: {post['audience']}",
-                    system_prompt=master_system,
-                    max_tokens=512,
-                )
-                # Empty means generation failed after its own retries — don't re-ask.
-                if not master_reflection:
-                    break
-                if master_reflection.rstrip().endswith((".", "!", "?", "…", ":", ";")):
-                    break
-            pending["master_reflection"] = master_reflection
+            if not pending.get("master_reflection"):
+                print("  ⚠ Missing master reflection; regenerating...")
+                pending["master_reflection"] = _generate_wilma_reflection(post)
+                print(f"  ✓ Wilma reflection regenerated ({len(pending['master_reflection'])} chars)")
+
+            _save_pending(state, pending)
             print("  ✓ Wilma media regenerated")
         except Exception as e:
             print(f"  ❌ Resume failed: {e}")
@@ -711,16 +827,25 @@ def _try_resume_pending_wilma(state, platforms):
         "post_id": pending["post_id"],
         "timestamp": pending["timestamp"],
         "image": pending["image"],
+        "carousel": pending.get("carousel") or [],
+        "master_reflection": pending.get("master_reflection") or "",
         "captions": captions,
         "platforms_posted": [],
+        "type": post.get("type", "TOFU"),
+        "pillar": post.get("pillar", ""),
+        "topic": post.get("topic", ""),
+        "audience": post.get("audience", "All"),
+        "platforms_prepared": list(platforms),
     }
     state["content_queue"].append(new_bundle)
+    _record_used_theme(pending["post_id"], post.get("topic", ""))
     # last_topic is already set from the schedule entry at the top of the
     # generation loop (line ~530). The resume path below is a fallback when
     # we're resuming a pending bundle that didn't go through the main loop.
     if not state.get("last_topic") and post:
         state["last_topic"] = post.get("topic", "")
     _write_state(state)
+    _write_last_regular_post(new_bundle)
     state.pop("pending_bundle", None)
     _write_state(state)
     print(f"  ✅ Wilma pending bundle resumed. Queue: {len(state['content_queue'])} items.\n")
@@ -735,6 +860,120 @@ def _generate_wilma_visual_prompt(topic):
     Uses a deterministic fallback to turn a literal topic into a safe, abstract visual metaphor.
     """
     return topic
+
+
+def _cloudflare_hero_enabled() -> bool:
+    """True when the Cloudflare Workers AI credentials are available."""
+    return bool(
+        os.environ.get("CLOUDFLARE_ACCOUNT_ID")
+        and os.environ.get("CLOUDFLARE_API_TOKEN")
+    )
+
+
+def _load_cloudflare_used() -> list[dict]:
+    try:
+        data = json.loads(CLOUDFLARE_USED_IMAGES.read_text(encoding="utf-8"))
+        used = data.get("used", [])
+        return used if isinstance(used, list) else []
+    except Exception:
+        return []
+
+
+def _save_cloudflare_used(used: list[dict]) -> None:
+    CLOUDFLARE_USED_IMAGES.parent.mkdir(parents=True, exist_ok=True)
+    CLOUDFLARE_USED_IMAGES.write_text(
+        json.dumps({"used": used[-100:]}, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+
+def _cloudflare_hero_prompt(image_prompt: str, topic: str = "") -> str:
+    """Add a non-repeating atmospheric variant when the topic has been used."""
+    used = _load_cloudflare_used()
+    same_topic = sum(
+        1 for entry in used
+        if (entry.get("topic") or "").strip().lower()
+        == (topic or "").strip().lower()
+    )
+    if same_topic:
+        variant = CLOUDFLARE_HERO_VARIANTS[same_topic % len(CLOUDFLARE_HERO_VARIANTS)]
+        return f"{image_prompt}, {variant}"
+    return image_prompt
+
+
+def _record_cloudflare_hero(
+    prompt: str, output_path: str, topic: str = "", post_id: str = ""
+) -> None:
+    used = _load_cloudflare_used()
+    used.append({
+        "post_id": post_id,
+        "topic": topic,
+        "prompt": prompt,
+        "image": output_path,
+        "created": datetime.now().isoformat(),
+    })
+    _save_cloudflare_used(used)
+
+
+def _generate_wilma_hero_cloudflare(
+    image_prompt: str,
+    output_path: str,
+    topic: str = "",
+    post_id: str = "",
+) -> str:
+    """Primary regular-image source: one Cloudflare background, branded later.
+
+    Returns the saved image path on success, or "" when Cloudflare is
+    unconfigured or fails. The caller falls back to AI Horde, then the clean
+    base pool, so a Cloudflare outage never blocks the post.
+    """
+    if not _cloudflare_hero_enabled():
+        print("  ⏭ Cloudflare hero not configured; using AI Horde")
+        return ""
+    try:
+        from cloudflare_image_utils import cf_background
+    except Exception as e:
+        print(f"  ⚠ Cloudflare hero module unavailable: {e}")
+        return ""
+    prompt = _cloudflare_hero_prompt(image_prompt, topic)
+    try:
+        img = cf_background(
+            prompt,
+            os.environ["CLOUDFLARE_ACCOUNT_ID"],
+            os.environ["CLOUDFLARE_API_TOKEN"],
+        )
+        out = Path(output_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        img.save(out, format="JPEG", quality=92, optimize=True)
+        _record_cloudflare_hero(prompt, str(out), topic, post_id)
+        print(f"  ✓ Cloudflare hero image: {out}")
+        return str(out)
+    except Exception as e:
+        print(f"  ⚠ Cloudflare hero failed: {e}")
+        return ""
+
+
+def _generate_wilma_hero_image(
+    image_prompt: str,
+    topic: str = "",
+    post_id: str = "",
+    output_path: str = "",
+) -> tuple[str, str]:
+    """Return (raw_image_path, source) with Cloudflare first, AI Horde fallback."""
+    if not output_path:
+        output_path = (
+            f"images/cloudflare_hero_{post_id or 'single'}_"
+            f"{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg"
+        )
+    raw = _generate_wilma_hero_cloudflare(
+        image_prompt, output_path, topic, post_id
+    )
+    if raw:
+        return raw, "cloudflare"
+    raw = generate_image(image_prompt)
+    if raw:
+        return raw, "ai_horde"
+    return "", "none"
 
 
 def _strip_bluesky_cta(text: str) -> str:
@@ -830,76 +1069,6 @@ def _enforce_wilma_persona(caption: str) -> str:
     return caption
 
 
-def _wilma_carousel_slides(topic: str, pillar: str) -> list[str]:
-    """
-    Build 5 unique carousel slide texts for a Wilma bundle.
-    Each slide is derived from the topic and pillar so every day gets
-    different content instead of the old hardcoded repeats.
-    """
-    t = topic.strip().rstrip(".").lower()
-    p = pillar.replace("_", " ").title()
-
-    slide1 = f"What if {topic.strip()}?"
-
-    if any(k in t for k in ("parental", "control", "rule", "screen", "phone")):
-        slide2 = f"The {p} truth: controls alone don't change behavior."
-    elif any(k in t for k in ("school", "morning", "lock", "phone-free")):
-        slide2 = "Schools that tried this saw the same unexpected result."
-    elif any(k in t for k in ("family", "balance", "juggling")):
-        slide2 = "Balance isn't found — it's built, one small choice at a time."
-    elif any(k in t for k in ("scam", "click", "link", "teen")):
-        slide2 = "Three seconds is all it takes. Here's how to stop it."
-    elif any(k in t for k in ("notification", "distraction", "audit")):
-        slide2 = f"Your phone has {p.lower()} settings that cut noise fast."
-    else:
-        slide2 = f"{p} is not what most people think it is."
-
-    if any(k in t for k in ("parental", "control", "rule", "screen", "phone")):
-        slide3 = "The kids who thrived weren't the ones with the strictest rules."
-    elif any(k in t for k in ("school", "morning", "lock", "phone-free")):
-        slide3 = "Teachers reported something they hadn't expected: quieter hallways, louder classrooms."
-    elif any(k in t for k in ("family", "balance", "juggling")):
-        slide3 = "The myth is that balance means doing it all. The reality is choosing what matters."
-    elif any(k in t for k in ("scam", "click", "link", "teen")):
-        slide3 = "Most scams don't look like scams. They look like something your kid already trusts."
-    elif any(k in t for k in ("notification", "distraction", "audit")):
-        slide3 = "The average phone interrupts us 60 times a day. Most are optional."
-    elif any(k in t for k in ("boundary", "limit", "change", "mind")):
-        slide3 = "What I got wrong for years: controls are a shortcut, not a solution."
-    else:
-        slide3 = "What worked for our family was simpler than expected."
-
-    if any(k in t for k in ("rule", "routine", "schedule")):
-        slide4 = "One consistent rule beats a dozen broken promises."
-    elif any(k in t for k in ("conversation", "talk", "question")):
-        slide4 = "Start with one honest question. Not a lecture."
-    elif any(k in t for k in ("boundary", "limit", "control")):
-        slide4 = "Boundaries aren't barriers — they're guardrails."
-    elif any(k in t for k in ("scam", "click", "link", "safety")):
-        slide4 = "Pause. Check. Then decide. Three steps, every time."
-    elif any(k in t for k in ("notification", "setting", "audit")):
-        slide4 = "Turn off the pings that don't matter. Keep the ones that do."
-    elif any(k in t for k in ("family", "balance", "juggling")):
-        slide4 = "Put the phone down first. The rest follows."
-    else:
-        slide4 = "Small consistency beats big restrictions every time."
-
-    if any(k in t for k in ("rule", "setting", "routine")):
-        slide5 = "What's one screen-time rule that actually works in your house?"
-    elif any(k in t for k in ("scam", "safety", "teen")):
-        slide5 = "What's the sneakiest scam your teen almost fell for?"
-    elif any(k in t for k in ("family", "balance", "juggling")):
-        slide5 = "What's your biggest digital struggle right now?"
-    elif any(k in t for k in ("school", "morning", "phone-free")):
-        slide5 = "Would you try a phone-free morning at your kid's school?"
-    elif any(k in t for k in ("notification", "distraction")):
-        slide5 = "Which app do you wish had a mute button for good?"
-    else:
-        slide5 = "What's one change you'd make to your family's screen routine?"
-
-    return [slide1, slide2, slide3, slide4, slide5]
-
-
 # ---------------------------------------------------------------------
 # Main generation loop
 # ---------------------------------------------------------------------
@@ -963,6 +1132,12 @@ def main():
 
         post_data = schedule[state["current_day_index"]]
         day_num = post_data["day"]
+        repeat = _theme_repeat_count(post_data.get("topic", ""))
+        if repeat:
+            print(
+                f"  ⚠ Theme '{_wilma_theme_key(post_data.get('topic', ''))}' "
+                f"seen {repeat}x recently; checking the reflection angle"
+            )
         # Keep last_topic in sync with the schedule entry for this day —
         # this is the source of truth, not the pending post object.
         state["last_topic"] = post_data.get("topic", "")
@@ -1007,6 +1182,7 @@ def main():
         # --- 1. MEDIA GENERATION (step-by-step with progress save) ---
         image_available = False
         raw_image_path = None
+        master_reflection = ""
 
         try:
             visual_metaphor = _generate_wilma_visual_prompt(post_data["topic"])
@@ -1016,12 +1192,23 @@ def main():
 
             image_generated = False
             raw_image_path = None
+            image_source = "none"
+            cloudflare_hero_path = (
+                f"images/cloudflare_hero_{pending['post_id']}_{timestamp}.jpg"
+            )
             try:
-                raw_image_path = generate_image(image_prompt)
-                print(f"  ✓ Wilma hero image generated: {raw_image_path}")
-                image_generated = True
+                raw_image_path, image_source = _generate_wilma_hero_image(
+                    image_prompt,
+                    post_data.get("topic", ""),
+                    pending["post_id"],
+                    cloudflare_hero_path,
+                )
+                print(f"  ✓ Wilma hero image generated ({image_source}): {raw_image_path}")
+                image_generated = bool(raw_image_path)
             except Exception as e:
                 print(f"  ⚠ Wilma image generation failed: {e}")
+                raw_image_path = None
+                image_source = "none"
 
             if image_generated and raw_image_path:
                 processed = _write_output_jpg(raw_image_path, "temp_output.jpg")
@@ -1057,37 +1244,18 @@ def main():
                     pending["image"] = None
                     print("⚠ Proceeding caption-only.")
 
+            # --- Master reflection before the regular post is finalized so
+            # the carousel handoff (last_regular_post.json) is complete.
+            print("Generating Master Reflection for Wilma...")
+            master_reflection = _generate_wilma_reflection(post_data)
+            print(f"  ✓ Master reflection acquired ({len(master_reflection)} chars).")
+            pending["master_reflection"] = master_reflection
+            _save_pending(state, pending)
+
+            # Carousels are owned by the Fri/Sun wilma_carousel workflow,
+            # which derives them from last_regular_post.json. This regular
+            # path must not generate a second carousel or a second owner.
             pending["carousel"] = []
-            if os.environ.get("GITHUB_ACTIONS"):
-                print("  ⏭ Skipping carousel on CI to avoid image generation hangs.")
-            elif post_data.get("carousel"):
-                print("  🎞 Generating local Wilma carousel slides...")
-                for carousel_attempt in range(3):
-                    try:
-                        topic_clean = (post_data.get("topic") or "").strip().rstrip(".")
-                        wilma_slides = _wilma_carousel_slides(
-                            topic_clean,
-                            post_data.get("pillar") or post_data.get("type") or "General",
-                        )
-                        carousel_paths = generate_wilma_carousel(
-                            post_data.get("pillar") or post_data.get("type") or "General",
-                            topic_clean,
-                            timestamp,
-                            footer_text="DIGITAL GUARDIAN | WILMA",
-                            slides=wilma_slides,
-                        )
-                        if not carousel_paths:
-                            raise RuntimeError("generate_carousel returned no slides")
-                        pending["carousel"] = [str(Path(p)) for p in carousel_paths]
-                        print(f"  ✓ Carousel slides prepared: {len(carousel_paths)}")
-                        break
-                    except Exception as e:
-                        print(f"  ⚠ Carousel generation attempt {carousel_attempt + 1}/3 failed: {e}")
-                        if carousel_attempt < 2:
-                            print("  Retrying carousel generation immediately...")
-                            continue
-                        pending["carousel"] = []
-                        print("  ⚠ Carousel unavailable after 3 attempts; continuing without carousel.")
             _save_pending(state, pending)
         except Exception as e:
             print(f"⚠ Media generation failed ({e}); proceeding caption-only.")
@@ -1096,15 +1264,8 @@ def main():
             _save_pending(state, pending)
 
         # --- 2. CAPTION GENERATION (deterministic local editing) ---
-        # Master Reflection must exist for every published day (sessions 27-30
-        # shipped empty reflections because the generation was never wired in).
-        print("Generating Master Reflection for Wilma...")
-        master_reflection = _generate_wilma_reflection(post_data)
-        print(f"  ✓ Master reflection acquired ({len(master_reflection)} chars).")
-        pending["master_reflection"] = master_reflection
-        _save_pending(state, pending)
-
-        # --- 2. CAPTION GENERATION (deterministic local editing) ---
+        # The master reflection is generated above, before the captions and
+        # the carousel handoff, so everything uses the same source.
         bundle_captions = {}
         for p in platforms:
             print(f"  Tailoring for {p.upper()}...")
@@ -1218,6 +1379,7 @@ def main():
 
         if args.mode == "generate_all":
             state["content_queue"].append(new_bundle)
+            _record_used_theme(post_id, post_data.get("topic", ""))
             state["current_day_index"] += 1
             state["history"].append({
                 "day": day_num,
@@ -1225,6 +1387,7 @@ def main():
                 "image": image_path,
             })
             _write_state(state)
+            _write_last_regular_post(new_bundle)
 
             state.pop("pending_bundle", None)
             _write_state(state)
