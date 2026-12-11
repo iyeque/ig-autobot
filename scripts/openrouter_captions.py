@@ -20,13 +20,13 @@ from typing import Optional
 import requests
 
 # Ordered preference list. Measured behaviour on the free tier:
-#   - nvidia/nemotron-3-super-120b-a12b:free: text-only 120B MoE, best copy
-#   - liquid/lfm-2.5-2.6b  : fastest (~3s) but aggressively rate-limited (429)
+#   - nvidia/nemotron-3-super-120b-a12b: text-only 120B MoE, best copy
+#   - liquid/lfm-3-1.7b:free: fast free fallback
 # Neither `reasoning.exclude` nor `effort: none` disables hidden reasoning on
 # this provider, so we just fail over between models instead of tuning it.
 MODEL_CHAIN = [
-    "nvidia/nemotron-3-super-120b-a12b:free",
-    "liquid/lfm-2.5-2.6b:free",
+    "nvidia/nemotron-3-super-120b-a12b",
+    "liquid/lfm-3-1.7b:free",
 ]
 
 # Per-platform character limits, mirrored from bot._PLATFORM_CHAR_LIMITS.

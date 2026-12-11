@@ -100,6 +100,16 @@ class FailAllOrc:
         return None
 
 
+def probe_model(model, platform):
+    print(f"  · probe {model} / {platform}", flush=True)
+    text = orc.tailor(REFLECTION, platform, LIMITS.get(platform, 1800), model=model)
+    return {
+        "model": model,
+        "chars": len(text) if text else 0,
+        "ok": bool(text),
+    }
+
+
 def run_case(platform, scenario):
     max_c = LIMITS.get(platform, 1800)
     hard_limit = HARD_LIMITS.get(platform, 2000)
@@ -130,6 +140,11 @@ def run_case(platform, scenario):
         ai_verify,
     )
     problem = wb._wilma_caption_problem(final, platform)
+    probes = []
+    if scenario == "normal" and source != "ai":
+        probes = [probe_model(model, platform) for model in orc.MODEL_CHAIN]
+    elif scenario == "force_ai_incomplete" and source != "second-chance":
+        probes = [probe_model(model, platform) for model in orc.MODEL_CHAIN]
     return {
         "scenario": scenario,
         "platform": platform,
@@ -138,6 +153,7 @@ def run_case(platform, scenario):
         "complete": wb._wilma_caption_complete(final),
         "problem": problem,
         "preview": final[:1200],
+        "model_probes": probes,
     }
 
 
@@ -206,6 +222,10 @@ def main():
                 f"source={result['source']} chars={result['chars']} "
                 f"complete={result['complete']} problem={result['problem']}"
             )
+            for probe in result.get("model_probes", []):
+                print(
+                    f"    probe {probe['model']}: chars={probe['chars']} ok={probe['ok']}"
+                )
     for warning in warnings:
         print(f"  WARN {warning}")
     if failures:
