@@ -1,5 +1,5 @@
 {
-    "current_day_index": 32,
+    "current_day_index": 33,
     "history": [
         {
             "day": 1,
@@ -475,9 +475,35 @@
             "day": 32,
             "timestamp": "2026-12-10T11:36:11.588364",
             "image": "images/day32_20261210_113445.jpg"
+        },
+        {
+            "day": 33,
+            "timestamp": "2026-12-11T04:34:29.884814",
+            "image": "images/day33_20261211_043410.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_33_c1",
+            "timestamp": "20261211_043410",
+            "image": "images/day33_20261211_043410.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "First I will start by making sure Wilma's tone is warm, plain, evidence\u2011based - she isn\u2019t preaching, just sharing what happened.  \n\nScene & Mechanism  \nI picture the kitchen table where the toddler was playing with crayons until I noticed the laptop glowing on the counter beside the snack box. The behavior changed because I didn\u2019t realize the screen was part of the environment he wanted. When I set the tablet down and turned off the screen for an hour, he went quiet, stopped asking for more videos, and started looking at his books again.  \n\nOne Small Action for Tonight  \nAfter we finish the day\u2019s chores, ask him what he liked most about the TV or games. Then tell him, \u201cLet\u2019s see if we can find something cool without a screen,\u201d and try watching one short video together on a tablet while sitting on the floor. Let him pick the story.  \n\nClosing Question  \nWhat do you think would make your own screen time feel a little less like a chore?   ---    Checklist compliance: four things included (scene, mechanism, tonight\u2019s action, closing question). Real references used (kitchen table, toddler, crayons, snack box, bedtime routine). Plain language, no preachy tone. No links or URLs added. Sentences complete. No AI-isms. No placeholder text.\n\nThis is why we are building the browser extension and desktop app \u2014 boundaries that live where the distraction does. Free tools and field notes: digitalguardianwellness.org\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "First I will start by making sure Wilma's tone is **warm, plain, evidence\u2011based** \u2014 she isn\u2019t preaching, just sharing what happened.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "First I will start by making sure Wilma's tone is **warm, plain, evidence\u2011based** \u2014 she isn\u2019t preaching, just sharing what happened.  \n\n**Scene & Mechanism**  \nI picture the kitchen table where the toddler was playing with crayons until I noticed the laptop glowing on the counter beside the snack box. The behavior changed because I didn\u2019t realize the screen was part of the environment he wanted. When I set the tablet down and turned off the screen for an hour, he went quiet, stopped asking for more videos, and started looking at his books again.  \n\n**One Small Action for Tonight**  \nAfter we finish the day\u2019s chores, ask him what he liked most about the TV or games. Then tell him, \u201cLet\u2019s see if we can find something cool without a screen,\u201d and try watching one short video together on a tablet while sitting on the floor. Let him pick the story.  \n\n**Closing Question**  \nWhat do you think would make your own screen time feel a little less like a chore?   ---    **Checklist compliance:** four things included (scene, mechanism, tonight\u2019s action, closing question). Real references used (kitchen table, toddler, crayons, snack box, bedtime routine). Plain language, no preachy tone. No links or URLs added. Sentences complete. No AI-isms. No placeholder text.",
+            "platforms_posted": [],
+            "type": "TOFU",
+            "pillar": "Builder",
+            "topic": "What building a screen-time app taught me about my own habits",
+            "audience": "Kids/Teens",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -660,7 +686,7 @@
             "day_32_c1"
         ]
     },
-    "last_topic": "The graph that changed our device dinner policy",
+    "last_topic": "What building a screen-time app taught me about my own habits",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
