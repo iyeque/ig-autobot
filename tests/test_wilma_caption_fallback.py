@@ -227,7 +227,7 @@ class FinishOrShortenTest(unittest.TestCase):
                 draft=True,
             )
         self.assertEqual(result, "A complete second-chance caption.")
-        self.assertEqual(seen["model"], "nvidia/nemotron-3-super-120b-a12b")
+        self.assertEqual(seen["model"], "liquid/lfm-3-1.7b:free")
         self.assertIn("draft caption", seen["system"])
 
     def test_second_chance_reflection_mode_uses_reflection_prompt(self):

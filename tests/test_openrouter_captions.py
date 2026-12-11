@@ -13,14 +13,14 @@ class CaptionModelChainTest(unittest.TestCase):
         self.assertNotIn("nvidia/nemotron-3.5-super-vl:free", orc.MODEL_CHAIN)
         self.assertFalse(any("super-vl" in model for model in orc.MODEL_CHAIN))
 
-    def test_text_only_nemotron_is_primary(self):
+    def test_free_text_model_is_primary(self):
         self.assertEqual(
             orc.MODEL_CHAIN[0],
-            "nvidia/nemotron-3-super-120b-a12b",
+            "liquid/lfm-3-1.7b:free",
         )
 
-    def test_fast_1_7b_free_model_remains_as_fallback(self):
-        self.assertIn("liquid/lfm-3-1.7b:free", orc.MODEL_CHAIN)
+    def test_paid_120b_is_optional_upgrade(self):
+        self.assertIn("nvidia/nemotron-3-super-120b-a12b", orc.MODEL_CHAIN)
         self.assertGreater(len(orc.MODEL_CHAIN), 1)
 
 

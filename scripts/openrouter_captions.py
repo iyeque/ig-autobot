@@ -19,14 +19,14 @@ from typing import Optional
 
 import requests
 
-# Ordered preference list. Measured behaviour on the free tier:
-#   - nvidia/nemotron-3-super-120b-a12b: text-only 120B MoE, best copy
-#   - liquid/lfm-3-1.7b:free: fast free fallback
-# Neither `reasoning.exclude` nor `effort: none` disables hidden reasoning on
-# this provider, so we just fail over between models instead of tuning it.
+# Ordered preference list. The 1.7B free model is the default because the
+# 120B below is paid ($0.075/M prompt, $0.40/M completion); it is kept as an
+# optional upgrade only when the account has credits. Neither
+# `reasoning.exclude` nor `effort: none` disables hidden reasoning on this
+# provider, so we fail over between models instead of tuning it.
 MODEL_CHAIN = [
-    "nvidia/nemotron-3-super-120b-a12b",
     "liquid/lfm-3-1.7b:free",
+    "nvidia/nemotron-3-super-120b-a12b",
 ]
 
 # Per-platform character limits, mirrored from bot._PLATFORM_CHAR_LIMITS.
@@ -201,6 +201,9 @@ def tailor(
                     break
                 if resp.status_code == 429:
                     last_err = f"{mdl} rate-limited (429)"
+                    if attempt < retries:
+                        time.sleep(15 * (attempt + 1))
+                        continue
                     break  # try the next model rather than waiting
                 if resp.status_code == 404:
                     last_err = f"{mdl} model not found (404)"
@@ -336,6 +339,9 @@ def finish_or_shorten(
                     break
                 if resp.status_code == 429:
                     last_err = f"{mdl} rate-limited (429)"
+                    if attempt < retries:
+                        time.sleep(15 * (attempt + 1))
+                        continue
                     break
                 if resp.status_code == 404:
                     last_err = f"{mdl} model not found (404)"
