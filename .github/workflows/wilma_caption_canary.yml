@@ -1,0 +1,53 @@
+name: Wilma Caption Canary (temporary)
+
+# Temporary diagnostic only. Manual dispatch, no schedule, no publisher.
+# Delete this workflow and scripts/canary_wilma_caption.py after the check.
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Platform(s) to canary"
+        type: choice
+        options: [linkedin, bluesky, both]
+        default: both
+      scenario:
+        description: "Scenario(s)"
+        type: choice
+        options: [normal, force_ai_incomplete, force_all_fail, force_last_resort, all]
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run caption canary
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          PLATFORM: ${{ inputs.platform }}
+          SCENARIO: ${{ inputs.scenario }}
+        run: |
+          set -o pipefail
+          python scripts/canary_wilma_caption.py 2>&1 | tee canary.log
+
+      - name: Upload canary result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wilma-caption-canary
+          path: |
+            wilma_caption_canary.json
+            canary.log

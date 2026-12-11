@@ -231,6 +231,7 @@ def tailor(
                 if not text:
                     last_err = f"{mdl} empty after cleaning"
                     break
+                print(f"  ✓ OpenRouter caption via {mdl} (finish_reason={choice.get('finish_reason')}, chars={len(text)})")
                 return _clamp(text, limit)
             except requests.RequestException as e:
                 last_err = f"{mdl} {type(e).__name__}: {e}"
@@ -359,6 +360,7 @@ def finish_or_shorten(
                 if not text:
                     last_err = f"{mdl} empty after cleaning"
                     break
+                print(f"  ✓ OpenRouter second-chance via {mdl} (finish_reason={choice.get('finish_reason')}, chars={len(text)})")
                 return _clamp(text, limit)
             except requests.RequestException as e:
                 last_err = f"{mdl} {type(e).__name__}: {e}"
