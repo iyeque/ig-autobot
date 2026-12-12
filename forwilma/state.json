@@ -1,5 +1,5 @@
 {
-    "current_day_index": 33,
+    "current_day_index": 34,
     "history": [
         {
             "day": 1,
@@ -480,9 +480,35 @@
             "day": 33,
             "timestamp": "2026-12-11T04:34:29.884814",
             "image": "images/day33_20261211_043410.jpg"
+        },
+        {
+            "day": 34,
+            "timestamp": "2026-12-12T04:25:10.488417",
+            "image": "images/day34_20261212_042444.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_34_c1",
+            "timestamp": "20261212_042444",
+            "image": "images/day34_20261212_042444.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "Turning off the alarms didn\u2019t just cut out the chatter-it let me hear my little painter breathe.  \nLast Tuesday at 7:15\u202fp.m. I sat on the floor beside Maya\u2019s crayon drawings, phones face\u2011down. The pings that had been tugging my focus for months vanished, and I watched her trace the same yellow sun over and over. Her tongue poking out in concentration felt more real than any notification ping.  \nThe quiet cost? A few minutes of screen\u2011time hedonism-those quick hits of games and messages that used to feel safe. Now I notice her pause, the way she offers me a crumpled paper square as a tiny peace treaty.  \nBeing there, not just reachable, became a habit I rebuilt without even trying.  \nTry tonight: before dinner, slide your phone into another room. Let the conversation fill the space you\u2019d normally scroll through.  \nWhat did you give up for those still\u2011loud seconds, and who filled them in?\n\nTell us what happened in your house: digitalguardianwellness.org/community\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "Last Tuesday at 7:15 p.m., I sat on our kitchen floor with Maya\u2019s crayon drawing spread beneath my elbow, phone buzzing in my palm like a restless bee.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "Last Tuesday at 7:15 p.m., I sat on our kitchen floor with Maya\u2019s crayon drawing spread beneath my elbow, phone buzzing in my palm like a restless bee. I\u2019d turned off every alert\u2014texts, emails, even the game notifications she loved to tap when I was on the couch. For the first time in months, I was fully present, watching her trace the same yellow sun over and over, her tongue poking out in concentration.  \n\nThe shift happened quietly. Without constant pings pulling my attention outward, I found myself noticing her instead\u2014the way she\u2019d hum while coloring, or how she\u2019d pause mid-meltdown to offer me a crumpled paper square like a peace treaty. Being available, not just accessible, became a habit I didn\u2019t realize I was rebuilding.  \n\nTry this tonight: Before dinner, put your phone in another room. Just for one meal. Let the conversation with your child fill the space where you\u2019d usually reach for the screen.  \n\nWhat did you lose in those quiet moments, and who did you find instead?",
+            "platforms_posted": [],
+            "type": "TOFU",
+            "pillar": "Builder",
+            "topic": "Experiment: one day without notifications, real outcome",
+            "audience": "Family",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -667,7 +693,7 @@
             "day_33_c1"
         ]
     },
-    "last_topic": "What building a screen-time app taught me about my own habits",
+    "last_topic": "Experiment: one day without notifications, real outcome",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
