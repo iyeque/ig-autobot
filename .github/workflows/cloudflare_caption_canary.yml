@@ -1,7 +1,7 @@
-name: Wilma Caption Canary (temporary)
+name: Cloudflare Caption Canary (temporary)
 
 # Temporary diagnostic only. Manual dispatch, no schedule, no publisher.
-# Delete this workflow and scripts/canary_wilma_caption.py after the check.
+# Delete this workflow and scripts/canary_cloudflare_caption.py after the check.
 
 on:
   workflow_dispatch:
@@ -36,18 +36,19 @@ jobs:
 
       - name: Run caption canary
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PLATFORM: ${{ inputs.platform }}
           SCENARIO: ${{ inputs.scenario }}
         run: |
           set -o pipefail
-          python scripts/canary_wilma_caption.py 2>&1 | tee canary.log
+          python scripts/canary_cloudflare_caption.py 2>&1 | tee canary.log
 
       - name: Upload canary result
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: wilma-caption-canary
+          name: cloudflare-caption-canary
           path: |
-            wilma_caption_canary.json
+            cloudflare_caption_canary.json
             canary.log

@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import bot  # noqa: E402
-import openrouter_captions as orc  # noqa: E402
+import cloudflare_captions as orc  # noqa: E402
 import generate_carousel_from_bundle as gcb  # noqa: E402
 import publish_linkedin as pl  # noqa: E402
 from scripts.brand_guardian import has_agent_leak, AGENT_LEAK_PATTERNS  # noqa: E402
@@ -103,7 +103,7 @@ class CarouselClosureTest(unittest.TestCase):
         }
         self.assertTrue(bot._carousel_narrative_ok(good))
 
-    def test_openrouter_prompt_asks_for_closure(self):
+    def test_cloudflare_prompt_asks_for_closure(self):
         self.assertIn("5. CLOSURE", orc.CAROUSEL_SYSTEM)
         self.assertNotIn("5. CTA", orc.CAROUSEL_SYSTEM)
 

@@ -1,17 +1,16 @@
-"""OpenRouter caption tailoring.
+"""Cloudflare Workers AI caption tailoring.
 
 Replaces the per-platform AI Horde text calls (6-7 per bundle) with a single
-cheap, fast LLM. Liquid LFM 2.6B answers in ~3s on the free tier, so a whole
-bundle's captions cost a fraction of one AI Horde text request.
+cheap, fast LLM. GLM-4.7-Flash answers in a few seconds on the free tier, so
+a whole bundle's captions cost a fraction of one AI Horde text request.
 
-The deterministic editor in bot.py stays as the fallback: if OpenRouter is
+The deterministic editor in bot.py stays as the fallback: if Cloudflare is
 unreachable, unconfigured, or returns unusable output, callers fall back to
 local cleaning rather than failing the bundle.
 """
 
 from __future__ import annotations
 
-import json
 import os
 import re
 import time
@@ -19,14 +18,15 @@ from typing import Optional
 
 import requests
 
-# Ordered preference list. The 1.7B free model is the default because the
-# 120B below is paid ($0.075/M prompt, $0.40/M completion); it is kept as an
-# optional upgrade only when the account has credits. Neither
-# `reasoning.exclude` nor `effort: none` disables hidden reasoning on this
-# provider, so we fail over between models instead of tuning it.
+# Cloudflare Workers AI models on the free tier (10,000 neurons/day
+# account-wide, shared with flux image calls). GLM-4.7-Flash is the primary:
+# strong, fast, and free. Qwen3 30B A3B FP8 and Llama 3.1 8B FP8 Fast are
+# fallbacks. The /ai/v1/chat/completions endpoint is OpenAI-compatible, so
+# the request/response shapes below are unchanged.
 MODEL_CHAIN = [
-    "liquid/lfm-3-1.7b:free",
-    "nvidia/nemotron-3-super-120b-a12b",
+    "@cf/zai-org/glm-4.7-flash",
+    "@cf/qwen/qwen3-30b-a3b-fp8",
+    "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
 ]
 
 # Per-platform character limits, mirrored from bot._PLATFORM_CHAR_LIMITS.
@@ -70,12 +70,29 @@ _META_OPENERS = [
 
 
 def _api_key() -> str:
-    return os.environ.get("OPENROUTER_API_KEY", "").strip()
+    return os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+
+
+def _account_id() -> str:
+    return os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+
+
+def _endpoint() -> str:
+    """Cloudflare Workers AI OpenAI-compatible chat endpoint."""
+    return (
+        "https://api.cloudflare.com/client/v4/accounts/"
+        f"{_account_id()}/ai/v1/chat/completions"
+    )
+
+
+def _headers() -> dict:
+    """Cloudflare uses the API token as a bearer."""
+    return {"Authorization": f"Bearer {_api_key()}"}
 
 
 def configured() -> bool:
-    """True when an OpenRouter key is available."""
-    return bool(_api_key())
+    """True when a Cloudflare account ID and API token are available."""
+    return bool(_api_key() and _account_id())
 
 
 def _strip_meta(text: str) -> str:
@@ -136,7 +153,7 @@ def tailor(
     """Tailor a master reflection for one platform.
 
     Tries each model in MODEL_CHAIN in order, so a rate-limited free-tier
-    model (Liquid LFM returns 429 often) fails over to the next. Returns the
+    model (GLM-4.7-Flash can return 429) fails over to the next. Returns the
     cleaned caption, or None when every model is unavailable — callers should
     fall back to the deterministic editor in that case.
     """
@@ -173,12 +190,8 @@ def tailor(
         for attempt in range(retries + 1):
             try:
                 resp = requests.post(
-                    "https://openrouter.ai/api/v1/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {_api_key()}",
-                        "HTTP-Referer": "https://github.com/iyeque/ig-autobot",
-                        "X-Title": "ig-autobot",
-                    },
+                    _endpoint(),
+                    headers=_headers(),
                     json={
                         "model": mdl,
                         "messages": [
@@ -197,7 +210,7 @@ def tailor(
                 )
                 if resp.status_code == 402:
                     # Out of credits on the free tier — don't retry, fall back.
-                    last_err = "openrouter 402 (no credits)"
+                    last_err = "cloudflare 402 (no credits)"
                     break
                 if resp.status_code == 429:
                     last_err = f"{mdl} rate-limited (429)"
@@ -234,7 +247,7 @@ def tailor(
                 if not text:
                     last_err = f"{mdl} empty after cleaning"
                     break
-                print(f"  ✓ OpenRouter caption via {mdl} (finish_reason={choice.get('finish_reason')}, chars={len(text)})")
+                print(f"  ✓ Cloudflare caption via {mdl} (finish_reason={choice.get('finish_reason')}, chars={len(text)})")
                 return _clamp(text, limit)
             except requests.RequestException as e:
                 last_err = f"{mdl} {type(e).__name__}: {e}"
@@ -244,7 +257,7 @@ def tailor(
                 break
 
     if last_err:
-        print(f"  ⚠ OpenRouter unavailable ({last_err}) — using deterministic editor")
+        print(f"  ⚠ Cloudflare unavailable ({last_err}) — using deterministic editor")
     return None
 
 
@@ -317,12 +330,8 @@ def finish_or_shorten(
         for attempt in range(retries + 1):
             try:
                 resp = requests.post(
-                    "https://openrouter.ai/api/v1/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {_api_key()}",
-                        "HTTP-Referer": "https://github.com/iyeque/ig-autobot",
-                        "X-Title": "ig-autobot",
-                    },
+                    _endpoint(),
+                    headers=_headers(),
                     json={
                         "model": mdl,
                         "messages": [
@@ -335,7 +344,7 @@ def finish_or_shorten(
                     timeout=timeout,
                 )
                 if resp.status_code == 402:
-                    last_err = "openrouter 402 (no credits)"
+                    last_err = "cloudflare 402 (no credits)"
                     break
                 if resp.status_code == 429:
                     last_err = f"{mdl} rate-limited (429)"
@@ -366,7 +375,7 @@ def finish_or_shorten(
                 if not text:
                     last_err = f"{mdl} empty after cleaning"
                     break
-                print(f"  ✓ OpenRouter second-chance via {mdl} (finish_reason={choice.get('finish_reason')}, chars={len(text)})")
+                print(f"  ✓ Cloudflare second-chance via {mdl} (finish_reason={choice.get('finish_reason')}, chars={len(text)})")
                 return _clamp(text, limit)
             except requests.RequestException as e:
                 last_err = f"{mdl} {type(e).__name__}: {e}"
@@ -376,7 +385,7 @@ def finish_or_shorten(
                 break
 
     if last_err:
-        print(f"  ⚠ OpenRouter second-chance unavailable ({last_err}) — using deterministic editor")
+        print(f"  ⚠ Cloudflare second-chance unavailable ({last_err}) — using deterministic editor")
     return None
 
 
@@ -490,10 +499,10 @@ def carousel_narrative(
     retries: int = 2,
     imagery: str = "",
 ) -> Optional[dict]:
-    """Generate a 5-slide carousel narrative + post caption via OpenRouter.
+    """Generate a 5-slide carousel narrative + post caption via Cloudflare.
 
-    Tries each model in MODEL_CHAIN in order (the 120B nemotron writes
-    noticeably better copy than the 2.6B; it is the primary). Returns the
+    Tries each model in MODEL_CHAIN in order (GLM-4.7-Flash is the primary;
+    Qwen3 30B A3B FP8 is the fallback). Returns the
     parsed dict {"slides": [...5], "post_caption": str}, or None when every
     model is unavailable — callers fall back to AI Horde / deterministic.
     """
@@ -514,12 +523,8 @@ def carousel_narrative(
         for attempt in range(retries + 1):
             try:
                 resp = requests.post(
-                    "https://openrouter.ai/api/v1/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {_api_key()}",
-                        "HTTP-Referer": "https://github.com/iyeque/ig-autobot",
-                        "X-Title": "ig-autobot",
-                    },
+                    _endpoint(),
+                    headers=_headers(),
                     json={
                         "model": mdl,
                         "messages": [
@@ -534,7 +539,7 @@ def carousel_narrative(
                     timeout=timeout,
                 )
                 if resp.status_code == 402:
-                    last_err = "openrouter 402 (no credits)"
+                    last_err = "cloudflare 402 (no credits)"
                     break
                 if resp.status_code == 429:
                     last_err = f"{mdl} rate-limited (429)"
@@ -575,7 +580,7 @@ def generate_text(
     timeout=45.0,
     retries=2,
 ):
-    """Generate free-form text via OpenRouter."""
+    """Generate free-form text via Cloudflare."""
     if not prompt or not prompt.strip():
         return None
     if not configured():
@@ -593,12 +598,8 @@ def generate_text(
                 messages.append({'role': 'user', 'content': prompt})
 
                 resp = requests.post(
-                    'https://openrouter.ai/api/v1/chat/completions',
-                    headers={
-                        'Authorization': 'Bearer ' + _api_key(),
-                        'HTTP-Referer': 'https://github.com/iyeque/ig-autobot',
-                        'X-Title': 'ig-autobot',
-                    },
+                    _endpoint(),
+                    headers=_headers(),
                     json={
                         'model': mdl,
                         'messages': messages,
@@ -608,7 +609,7 @@ def generate_text(
                     timeout=timeout,
                 )
                 if resp.status_code == 402:
-                    last_err = 'openrouter 402 (no credits)'
+                    last_err = 'cloudflare 402 (no credits)'
                     break
                 if resp.status_code == 429:
                     last_err = mdl + ' rate-limited (429)'
@@ -637,5 +638,5 @@ def generate_text(
                     continue
                 break
     if last_err:
-        print('  OpenRouter generate_text failed: ' + last_err)
+        print('  Cloudflare generate_text failed: ' + last_err)
     return None

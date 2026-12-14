@@ -783,6 +783,11 @@ def _looks_like_agent_reasoning(text: str) -> bool:
         return False
 
     stripped = text.strip()
+    stripped = (
+        stripped.replace('’', "'")
+        .replace('“', '"')
+        .replace('”', '"')
+    )
     lines = [l for l in stripped.splitlines() if l.strip()]
     if not lines:
         return False
@@ -800,6 +805,15 @@ def _looks_like_agent_reasoning(text: str) -> bool:
         r"answered\s+within\s+the\s+character\s+limit",
         r"^###\s*output\s*:?\s*$",
         r"^###\s*caption\s*:?\s*$",
+        # Dec 12-14 prompt/format/process leaks. Curly quotes are normalized
+        # above, so these catch the same text in ASCII and curly form.
+        r"feel\s+free\s+to\s+provide\s+feedback",
+        r"let\s+me\s+craft\b",
+        r"^\s*deliverables\s*:",
+        r"^\s*\((?:bold claim|specific story|curiosity gap)\s*\)",
+        r"here\s+is\s+a\s+linkedin\s+post\s+caption",
+        r"first\s+i\s+will\s+start\b",
+        r"checklist\s+compliance",
         # The agent introduces its output with "Here's a LinkedIn caption for
         # you:", "Here's my take on this Instagram caption:", "Here's an
         # optimized caption for X:". All name a caption/post/draft and end the
@@ -911,7 +925,7 @@ def sanitize_agent_caption(text: str, platform: str) -> str:
 
     The agent-bundle path stores captions generated upstream and previously
     published them verbatim, so none of the cleaning that applies to the
-    AI-Horde/OpenRouter path ran. That shipped model process-notes as visible
+    AI-Horde/Cloudflare path ran. That shipped model process-notes as visible
     copy: "Here's my take on this Instagram caption:", markdown '---' rules,
     "[250 characters]" self-annotations, trailing "This caption:" checklists,
     and 35-tag hashtag walls.
@@ -2077,7 +2091,7 @@ def _build_carousel_narrative(pillar: str, topic: str, style: str = "dark") -> d
       - "dark"   → main carousel (concise, bold, sans-serif)
       - "wilma"  → Wilma cream paper (slightly longer, serif, reflective)
 
-    Route 1 (preferred): hosted model via OpenRouter ("playground" route) —
+    Route 1 (preferred): hosted model via Cloudflare ("playground" route) —
     better copy, no AI Horde kudos consumed. Encodes the carousel anatomy
     that outperforms: hook-as-promise, context/stakes, reframe, action, CTA.
     Route 2: AI Horde (kept as fallback while kudos last).
@@ -2097,18 +2111,18 @@ def _build_carousel_narrative(pillar: str, topic: str, style: str = "dark") -> d
         "telling another what actually worked, not a lecture."
     )
 
-    # Route 1: hosted model (OpenRouter)
+    # Route 1: hosted model (Cloudflare)
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
-        import openrouter_captions as _orc  # type: ignore[import-not-found]
+        import cloudflare_captions as _orc  # type: ignore[import-not-found]
         narrative = _normalize_carousel(_orc.carousel_narrative(topic_clean, voice=voice, imagery=imagery))
         if narrative and _carousel_narrative_ok(narrative):
-            print("  🤖 Carousel narrative via OpenRouter")
+            print("  🤖 Carousel narrative via Cloudflare")
             narrative["post_caption"] = _with_carousel_signature(narrative["post_caption"], style)
             return narrative
-        print("  ⚠ OpenRouter narrative failed the leak floors — falling through")
+        print("  ⚠ Cloudflare narrative failed the leak floors — falling through")
     except Exception as _e:
-        print(f"  ⚠ OpenRouter carousel route unavailable ({_e})")
+        print(f"  ⚠ Cloudflare carousel route unavailable ({_e})")
 
     # Route 2: AI Horde
     system_prompt = (
@@ -2768,15 +2782,15 @@ def _build_deterministic_caption(post: dict, master_reflection: str, platform: s
                 os.path.abspath(__file__))), "scripts")
             if _sys_path_hack not in sys.path:
                 sys.path.insert(0, _sys_path_hack)
-            import openrouter_captions as _orc  # type: ignore[import-not-found]
+            import cloudflare_captions as _orc  # type: ignore[import-not-found]
             if _orc.configured():
                 _pillar = str(post.get("pillar") or "").strip()
                 _lens = PILLAR_CAPTION_LENSES.get(_pillar, "")
                 tailored_cap = _orc.tailor(master_reflection, p, max_c, lens=_lens)
         except Exception as _orc_exc:
-            print(f"  ⚠ OpenRouter import/call failed ({_orc_exc})")
+            print(f"  ⚠ Cloudflare import/call failed ({_orc_exc})")
 
-        # Reject leaky tailoring before it ships. OpenRouter sometimes returns
+        # Reject leaky tailoring before it ships. Cloudflare sometimes returns
         # the model's working notes (a "Hook 1/2/3" menu + "Final Post:"
         # scaffolding, a "Caption:" label) instead of finished copy. The
         # deterministic editor on the clean master_reflection is the safe
@@ -3474,17 +3488,17 @@ Style rules:
 - Let ideas breathe. Do not summarize or truncate; the platform editor handles length later.
 """
                 master_reflection = _generate_text_ai_horde(post["caption_prompt"], system_prompt=master_system)
-                # OpenRouter fallback when AI Horde is down
+                # Cloudflare fallback when AI Horde is down
                 if not master_reflection:
                     try:
                         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
-                        import openrouter_captions as _orc  # type: ignore[import-not-found]
+                        import cloudflare_captions as _orc  # type: ignore[import-not-found]
                         if _orc.configured():
                             master_reflection = _orc.generate_text(post["caption_prompt"], system_prompt=master_system, max_tokens=512)
                             if master_reflection:
-                                print("  ✓ Master Reflection from OpenRouter")
+                                print("  ✓ Master Reflection from Cloudflare")
                     except Exception as _orc_e:
-                        print(f"  ⚠ OpenRouter fallback failed: {_orc_e}")
+                        print(f"  ⚠ Cloudflare fallback failed: {_orc_e}")
                 # Deterministic fallback
                 if not master_reflection:
                     master_reflection = (
@@ -3503,19 +3517,43 @@ Style rules:
             # A contaminated master_reflection can never produce clean
             # captions — bundles 320 and 322 both shipped the agent's own
             # reasoning as the reflection, and every downstream asset (reel
-            # overlay, captions) was built from that garbage. Reject before
-            # anything is built from it: no reel, no captions, no queue entry.
+            # overlay, captions) was built from that garbage. Reject and
+            # recover: strip the process noise first, then rebuild the
+            # reflection deterministically from the title/topic. Only a source
+            # that still fails is rejected: no reel, no captions, no queue
+            # entry.
             try:
                 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
-                from brand_guardian import judge_source  # type: ignore[import-not-found]
+                from brand_guardian import (  # type: ignore[import-not-found]
+                    judge_source,
+                    strip_process_notes,
+                    deterministic_reflection,
+                )
                 _src_ok, _src_reason = judge_source(master_reflection)
                 if not _src_ok:
                     print(f"  ✗ CONTENT GATE: master_reflection rejected — {_src_reason}")
-                    print("  ✗ Aborting this bundle: nothing is built from a contaminated source.")
-                    state.pop("pending_bundle", None)
-                    _write_state(state)
-                    break
-                print("  ⚖️  Content gate: master_reflection PASS")
+                    cleaned = strip_process_notes(master_reflection)
+                    if cleaned and cleaned != master_reflection:
+                        master_reflection = cleaned
+                        pending["master_reflection"] = master_reflection
+                        _save_pending(state, pending)
+                        _src_ok, _src_reason = judge_source(master_reflection)
+                        print(f"  ⚖️ Content gate: clean source retry — {_src_reason}")
+                    if not _src_ok:
+                        master_reflection = deterministic_reflection(
+                            post.get("title") or post.get("topic"),
+                            post.get("topic"),
+                        )
+                        pending["master_reflection"] = master_reflection
+                        _save_pending(state, pending)
+                        _src_ok, _src_reason = judge_source(master_reflection)
+                        print(f"  ⚖️ Content gate: deterministic fallback — {_src_reason}")
+                    if not _src_ok:
+                        print("  ✗ Aborting this bundle: nothing is built from a contaminated source.")
+                        state.pop("pending_bundle", None)
+                        _write_state(state)
+                        break
+                print("  ⚖️ Content gate: master_reflection PASS")
             except Exception as _gate_e:
                 # Gate unavailable is not a green light — but it is also not a
                 # reason to lose the bundle. Log loudly and proceed; the
@@ -3579,7 +3617,7 @@ Style rules:
             # Agent bundles carry captions generated upstream. They used to be
             # published verbatim, which shipped model process-notes as copy.
             # Sanitize each one so the bundle path is as safe as the
-            # AI-Horde/OpenRouter path.
+            # AI-Horde/Cloudflare path.
             bundle_captions = {}
             for p, cap in pending["captions"].items():
                 fixed = sanitize_agent_caption(cap, p)

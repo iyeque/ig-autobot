@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import bot  # noqa: E402
 from scripts import brand_guardian as bg  # noqa: E402
-import openrouter_captions as orc  # noqa: E402
+import cloudflare_captions as orc  # noqa: E402
 
 
 BROKEN_LINKEDIN = (
@@ -58,7 +58,7 @@ class PillarLensTest(unittest.TestCase):
             self.assertIn(pillar, bot.PILLAR_CAPTION_LENSES)
             self.assertGreater(len(bot.PILLAR_CAPTION_LENSES[pillar]), 40)
 
-    def test_lens_reaches_openrouter_system_prompt(self):
+    def test_lens_reaches_cloudflare_system_prompt(self):
         seen = {}
 
         def fake_post(url, headers=None, json=None, timeout=None, **kwargs):

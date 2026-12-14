@@ -148,6 +148,8 @@ def main() -> int:
     print(f"✅ Wilma carousel posted: {post_id}:{variant}")
     if linkedin_id:
         print(f"   LinkedIn id: {linkedin_id}")
+    else:
+        print("   ⚠ No LinkedIn id/urn in the response; the post may be created but unverified.")
     if linkedin_url:
         print(f"   URL: {linkedin_url}")
     print(f"   Ledger: {LEDGER_PATH}")

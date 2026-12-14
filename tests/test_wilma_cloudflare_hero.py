@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "forwilma"))
 import wilma_bot as wb  # noqa: E402
 import wilma_carousel_slides as wcs  # noqa: E402
 import cloudflare_image_utils as cfutils  # noqa: E402
-import openrouter_captions as orc  # noqa: E402
+import cloudflare_captions as orc  # noqa: E402
 
 
 class WilmaCloudflareHeroTest(unittest.TestCase):

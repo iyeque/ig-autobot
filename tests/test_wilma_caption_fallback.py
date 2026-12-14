@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "forwilma"))
 
-import openrouter_captions as orc  # noqa: E402
+import cloudflare_captions as orc  # noqa: E402
 import wilma_bot as wb  # noqa: E402
 
 
@@ -227,7 +227,7 @@ class FinishOrShortenTest(unittest.TestCase):
                 draft=True,
             )
         self.assertEqual(result, "A complete second-chance caption.")
-        self.assertEqual(seen["model"], "liquid/lfm-3-1.7b:free")
+        self.assertEqual(seen["model"], "@cf/zai-org/glm-4.7-flash")
         self.assertIn("draft caption", seen["system"])
 
     def test_second_chance_reflection_mode_uses_reflection_prompt(self):

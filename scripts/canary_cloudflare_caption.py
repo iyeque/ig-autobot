@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Temporary Wilma caption ladder canary.
 
-Runs the real OpenRouter ladder against a fixed reflection and prints the
+Runs the real Cloudflare ladder against a fixed reflection and prints the
 source/model/finish/length for each attempt. Does not post, queue, or touch
 production state. The workflow is manual-only and should be removed after
 the check.
@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "forwilma"))
 
-import openrouter_captions as orc  # noqa: E402
+import cloudflare_captions as orc  # noqa: E402
 import wilma_bot as wb  # noqa: E402
 
 
@@ -203,7 +203,7 @@ def main():
                 f"expected {sorted(expected)}, got {result['source']}"
             )
 
-    output = Path("wilma_caption_canary.json")
+    output = Path("cloudflare_caption_canary.json")
     output.write_text(
         json.dumps(
             {"results": results, "failures": failures, "warnings": warnings},

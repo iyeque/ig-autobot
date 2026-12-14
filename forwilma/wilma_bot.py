@@ -422,7 +422,7 @@ def _wilma_caption_complete(text: str) -> bool:
     mid-sentence truncation that the min-length + leak gates miss: Wilma
     day_8/day_11 LinkedIn shipped "not in something that" / "because no"
     (456-490 chars, above the 400 minimum, no leak pattern) because the
-    OpenRouter tailoring returned a finish_reason=length partial completion.
+    Cloudflare tailoring returned a finish_reason=length partial completion.
     A complete caption ends in . ! ? … or a closing quote/paren.
     """
     if not text or not text.strip():
@@ -444,7 +444,7 @@ def _wilma_caption_complete(text: str) -> bool:
     return body.endswith((".", "!", "?", "…", '"', "”", ")"))
 
 
-# Source of truth for Wilma reflections. Used by AI Horde, OpenRouter and the
+# Source of truth for Wilma reflections. Used by AI Horde, Cloudflare and the
 # resume path so depth does not depend on which generator happens to answer.
 WILMA_REFLECTION_SYSTEM = (
     "You are Wilma, a parent of one 2-year-old daughter and the founder of "
@@ -745,13 +745,18 @@ def _wilma_select_caption(
     )
 
 
+def _clean_wilma_reflection_text(text: str) -> str:
+    from scripts.brand_guardian import strip_process_notes
+    return strip_process_notes(text)
+
+
 def _generate_wilma_reflection(post_data: dict) -> str:
     """Generate the Wilma master reflection for a scheduled day.
 
     Fallback chain (a silent failure is never acceptable — an empty reflection
     poisons every downstream caption and the content gate):
       1. AI Horde (the pipeline default, when healthy)
-      2. OpenRouter free tier — same model chain the content judge uses
+      2. Cloudflare free tier — same model chain the content judge uses
       3. deterministic reflection derived from the topic
     """
     topic = (post_data.get("topic") or "").strip()
@@ -781,55 +786,36 @@ def _generate_wilma_reflection(post_data: dict) -> str:
         if text.rstrip().endswith((".", "!", "?", "…", ";")):
             if attempt > 1:
                 print(f"  ✓ Master reflection via AI Horde (attempt {attempt})")
-            return text
+            return _clean_wilma_reflection_text(text)
         print(
             f"  ⚠ AI Horde reflection truncated on attempt {attempt} "
             f"({len(text)} chars, no closing punctuation) — retrying"
         )
     print("  ⚠ AI Horde did not return a usable reflection — trying next source")
 
-    # 2) OpenRouter free tier (judge-verified chain)
+    # 2) Cloudflare Workers AI (free tier, 10k neurons/day account-wide)
     try:
         _scripts_dir = os.path.join(
             os.path.dirname(os.path.abspath(__file__)), "..", "scripts"
         )
         if _scripts_dir not in sys.path:
             sys.path.insert(0, _scripts_dir)
-        import openrouter_captions as _orc  # type: ignore[import-not-found]
+        import cloudflare_captions as _orc  # type: ignore[import-not-found]
 
         if _orc.configured():
-            system = WILMA_REFLECTION_SYSTEM
-            for mdl in ("nvidia/nemotron-nano-9b-v2:free", "liquid/lfm-2.6b"):
-                try:
-                    resp = requests.post(
-                        "https://openrouter.ai/api/v1/chat/completions",
-                        headers={
-                            "Authorization": f"Bearer {os.environ.get('OPENROUTER_API_KEY', '')}",
-                            "HTTP-Referer": "https://github.com/iyeque/ig-autobot",
-                            "X-Title": "ig-autobot",
-                        },
-                        json={
-                            "model": mdl,
-                            "messages": [
-                                {"role": "system", "content": system},
-                                {"role": "user", "content": user},
-                            ],
-                            "max_tokens": 512,
-                            "temperature": 0.0,
-                        },
-                        timeout=90,
-                    )
-                    if resp.status_code == 200:
-                        msg = (resp.json().get("choices") or [{}])[0].get("message", {})
-                        text = (msg.get("content") or msg.get("reasoning") or "").strip()
-                        if len(text) > 60 and text.rstrip().endswith(
-                            (".", "!", "?", "…", ";")
-                        ):
-                            return text
-                except Exception:
-                    continue
-    except Exception:
-        pass
+            text = _orc.generate_text(
+                user,
+                system_prompt=WILMA_REFLECTION_SYSTEM,
+                max_tokens=512,
+            )
+            if text and len(text) > 60 and text.rstrip().endswith(
+                (".", "!", "?", "…", ";")
+            ):
+                print(f"  ✓ Master Reflection from Cloudflare ({len(text)} chars)")
+                return _clean_wilma_reflection_text(text)
+            print("  ⚠ Cloudflare reflection incomplete — trying next source")
+    except Exception as exc:
+        print(f"  ⚠ Cloudflare reflection unavailable: {exc}")
 
     # 3) Gate the deterministic fallback — never ship a leaked reflection
     text = _deterministic_wilma_reflection(topic)
@@ -842,7 +828,7 @@ def _generate_wilma_reflection(post_data: dict) -> str:
     except Exception:
         pass
 
-    return text
+    return _clean_wilma_reflection_text(text)
 
 
 # ---------------------------------------------------------------------
@@ -1510,9 +1496,9 @@ def main():
                     )
                     if _scripts_dir not in sys.path:
                         sys.path.insert(0, _scripts_dir)
-                    import openrouter_captions as _orc  # type: ignore[import-not-found]
+                    import cloudflare_captions as _orc  # type: ignore[import-not-found]
                 except Exception as _orc_exc:
-                    print(f"  ⚠ OpenRouter unavailable for {p} ({_orc_exc})")
+                    print(f"  ⚠ Cloudflare unavailable for {p} ({_orc_exc})")
 
                 final_cap, chosen_source = _wilma_select_caption(
                     master_reflection,

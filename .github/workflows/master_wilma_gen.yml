@@ -34,7 +34,6 @@ jobs:
           AI_HORDE_API_KEY: ${{ secrets.AI_HORDE_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python scripts/agent_orchestrator.py --brand wilma
         # NOTE: orchestrator enriches captions via agents AFTER wilma_bot
         # generates the bundle+image. Disabled for now — wilma_bot's
@@ -48,7 +47,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           OCR_SPACE_API_KEY: ${{ secrets.OCR_SPACE_API_KEY }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           BOOK_TITLE: "Digital Guardian"
           BOOK_AUTHOR: "Wilma"
         run: python forwilma/wilma_bot.py --mode generate_all

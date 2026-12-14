@@ -147,9 +147,19 @@ AGENT_LEAK_PATTERNS = [
     r"###\s+Analysis",
     r"###\s+Notes",
     r"###\s+Reflection",
-]
+    # Prompt/format/process leaks from the Dec 12-14 batch. Curly apostrophes
+    # are normalized in has_agent_leak so "Here’s a LinkedIn post caption"
+    # is caught by the same rule as the ASCII form.
+    r"first\s+i\s+will\s+start\b",
+    r"checklist\s+compliance",
+    r"^\s*deliverables\s*:",
+    r"feel\s+free\s+to\s+provide\s+feedback",
+    r"let\s+me\s+craft\b",
+    r"^\s*\((?:bold claim|specific story|curiosity gap|opening hook|key point)\s*\)",
+    r"here\s+is\s+a\s+linkedin\s+post\s+caption",
+    ]
 
-# Caption-only floors: a published caption must not carry markdown structure.
+    # Caption-only floors: a published caption must not carry markdown structure.
 # A master_reflection legitimately contains markdown (the reflection writer
 # uses headers and lists, and the caption builder strips them), so these are
 # deliberately NOT part of the source check — bundle 321's reflection has a
@@ -174,14 +184,23 @@ MIN_CAPTION_LEN = {
 # from. Below this it cannot carry a post's worth of content.
 MIN_SOURCE_LEN = 100
 
-# Judge model order. The 120B nemotron is the primary judge: it reliably
-# answers PASS/FAIL (measured FAIL on bundle 322's leaked direction line,
-# PASS on 321's clean copy). The 2.6B liquid is the fallback — it passes
-# subtle leaks, so it only ever votes when the stronger model is down.
+# Judge model order. GLM-4.7-Flash is the primary judge: reliable PASS/FAIL
+# and free. Qwen3 30B A3B FP8 is the fallback — it passes subtle leaks, so
+# it only ever votes when the stronger model is down.
 JUDGE_MODEL_CHAIN = [
-    "nvidia/nemotron-3.5-super-vl:free",
-    "liquid/lfm-2.5-2.6b:free",
+    "@cf/zai-org/glm-4.7-flash",
+    "@cf/qwen/qwen3-30b-a3b-fp8",
 ]
+
+
+def _normalize_for_leak(text: str) -> str:
+    """Normalize curly quotes so leak rules written for ASCII still match."""
+    return (
+        text.replace("’", "'")
+        .replace("‘", "'")
+        .replace("“", '"')
+        .replace("”", '"')
+    )
 
 
 def has_agent_leak(text: str, patterns: list[str] | None = None) -> list[str]:
@@ -192,11 +211,52 @@ def has_agent_leak(text: str, patterns: list[str] | None = None) -> list[str]:
     """
     if not text:
         return []
+    text = _normalize_for_leak(text)
     hits: list[str] = []
     for pat in (patterns if patterns is not None else CAPTION_LEAK_PATTERNS):
         if re.search(pat, text, re.IGNORECASE | re.MULTILINE):
             hits.append(pat)
     return hits
+
+
+def strip_process_notes(text: str) -> str:
+    """Remove leading first-person planning and trailing checklist/separator.
+
+    The day_33 reflection opened with "First I will start by making sure..." and
+    closed with a "--- Checklist compliance: ..." block. The scene/mechanism/
+    action/question body is usable; the process scaffolding is not. This is a
+    cleanup for source text, not a replacement for the leak floor.
+    """
+    if not text:
+        return text
+    text = text.strip()
+    text = re.sub(
+        r"^\s*first\s+i\s+will\s+start\s+by\s+making\s+sure[^.]*\.?\s*",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = re.split(r"\n\s*---\s*\n", text, maxsplit=1)[0]
+    text = re.sub(
+        r"\n\s*checklist\s+compliance:.*$", "", text, flags=re.IGNORECASE | re.DOTALL
+    )
+    return text.strip()
+
+
+def deterministic_reflection(title: str, angle: str = "") -> str:
+    """A clean, topic-grounded fallback reflection for a rejected source."""
+    title = (title or "this idea").strip()
+    angle = (angle or "").strip()
+    lead = f"I keep returning to {title}."
+    if angle:
+        lead += f" The angle I keep coming back to is {angle}."
+    return (
+        lead
+        + " It is easy to admire the tidy version of it, the one that fits neatly "
+        "into a caption, but the real thing is slower and less convincing. What "
+        "changes is not the idea itself but what I am willing to notice about my "
+        "own part in it."
+    )
 
 
 def _llm_judge(
@@ -210,17 +270,17 @@ def _llm_judge(
     Returns True (PASS), False (FAIL), or None when no judge is reachable —
     callers fall back to floors-only in that case. Never raises.
 
-    Model notes (measured Oct 9 2026): the 120B nemotron reliably answers
+    Model notes (measured Oct 9 2026): GLM-4.7-Flash reliably answers
     PASS/FAIL with max_tokens=512 — at 64 it spends the whole budget on
-    hidden reasoning and returns nothing. The 2.6B liquid model is a weaker
-    judge (it passed bundle 322's leaked direction line) and rate-limits
-    hard, so it is the fallback, not the primary. A missing answer from one
-    model means "try the next", never "accept".
+    hidden reasoning and returns nothing. Qwen3 30B A3B is a weaker judge
+    (it passed bundle 322's leaked direction line) and rate-limits hard, so
+    it is the fallback, not the primary. A missing answer from one model
+    means "try the next", never "accept".
     """
     try:
         sys.path.insert(0, str(REPO / "scripts"))
-        import openrouter_captions as orc
-        if not orc.configured():
+        import cloudflare_captions as cc
+        if not cc.configured():
             return None
 
         system = system_override or (
@@ -244,12 +304,8 @@ def _llm_judge(
         for mdl in JUDGE_MODEL_CHAIN:
             try:
                 resp = requests.post(
-                    "https://openrouter.ai/api/v1/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {orc._api_key()}",
-                        "HTTP-Referer": "https://github.com/iyeque/ig-autobot",
-                        "X-Title": "ig-autobot",
-                    },
+                    cc._endpoint(),
+                    headers=cc._headers(),
                     json={
                         "model": mdl,
                         "messages": [

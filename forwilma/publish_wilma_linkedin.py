@@ -12,11 +12,8 @@ import hashlib
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from shared_utils import (
     update_state_after_post,
-    advance_stale_active_bundle,
-    is_bundle_consumed_for_platform,
     load_state,
     save_state,
-    required_platforms,
 )
 from datetime import datetime
 
@@ -253,6 +250,30 @@ def upload_images_rest(image_paths, author_urn, access_token, max_retries=3):
     return urns
 
 
+def _parse_linkedin_post_response(post_resp):
+    """Return a dict for a 201 even when LinkedIn sends an empty/non-JSON body.
+
+    The API creates the carousel and then the parser can fail with
+    "Expecting value: line 1 column 1". The post is already created; failing
+    here would make the publisher exit 1 and leave the A/B ledger missing.
+    Return a verifiable-but-unrecorded dict instead so the publisher can mark
+    the carousel posted and move on.
+    """
+    try:
+        data = post_resp.json()
+        if isinstance(data, dict):
+            return data
+    except ValueError:
+        pass
+    return {
+        "id": None,
+        "urn": None,
+        "raw": (post_resp.text or "")[:500],
+        "status": post_resp.status_code,
+        "verified": False,
+    }
+
+
 def publish_carousel_linkedin(image_paths, caption, author_urn, access_token):
     """Publish a Wilma LinkedIn carousel from local slide images."""
     if not image_paths:
@@ -285,10 +306,9 @@ def publish_carousel_linkedin(image_paths, caption, author_urn, access_token):
     post_resp = requests.post(post_url, json=post_payload, headers=headers)
     if post_resp.status_code == 201:
         print('✅ LinkedIn carousel post created successfully via REST API!')
-        # Return the response body so the dedicated carousel publisher can
-        # record the post id/urn in the A/B ledger. The daily publisher
-        # ignores the return value.
-        return post_resp.json()
+        # Return a dict even when the API body is empty/non-JSON. The post is
+        # created; the publisher must not fail or retry and duplicate it.
+        return _parse_linkedin_post_response(post_resp)
     else:
         raise RuntimeError(f'LinkedIn carousel publish failed: {post_resp.status_code} {post_resp.text}')
 
@@ -450,7 +470,7 @@ def publish_to_linkedin_rest():
     # Skipped in carousel mode — the carousel slides are the media.
     image_exists = Path(image_path).exists() if image_path else False
     if not image_exists and not carousel_mode:
-        print(f"⚠ No image available for active bundle — posting text-only to LinkedIn.")
+        print("⚠ No image available for active bundle — posting text-only to LinkedIn.")
         _post_linkedin_text_only(caption, author_urn, token, flag_path)
         return
 

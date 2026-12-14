@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))  # same module object bot.py imports
 
 import bot  # noqa: E402
-import openrouter_captions as orc  # noqa: E402
+import cloudflare_captions as orc  # noqa: E402
 
 
 NEW_RESPONSE = """The quiet hour before anyone wakes is the real boundary
@@ -81,7 +81,7 @@ class CarouselCaptionTest(unittest.TestCase):
         self.assertEqual(out, "A note.\n\n#TheNineStitches")
         self.assertEqual(out.count("#"), 1)
 
-    def test_imagery_hint_passed_to_openrouter(self):
+    def test_imagery_hint_passed_to_cloudflare(self):
         captured = {}
 
         def fake(topic, voice="", model=None, timeout=60.0, retries=2, imagery=""):
