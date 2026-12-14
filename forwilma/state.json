@@ -1,5 +1,5 @@
 {
-    "current_day_index": 35,
+    "current_day_index": 36,
     "history": [
         {
             "day": 1,
@@ -490,9 +490,35 @@
             "day": 35,
             "timestamp": "2026-12-13T03:06:48.860491",
             "image": "images/day35_20261213_030610.jpg"
+        },
+        {
+            "day": 36,
+            "timestamp": "2026-12-14T02:36:29.790193",
+            "image": "images/day36_20261214_023531.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_36_c1",
+            "timestamp": "20261214_023531",
+            "image": "images/day36_20261214_023531.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "I remember walking into my living room one afternoon last year, seeing my 2-year-old daughter scrolling through her tablet, staring at an endless loop of creepy cartoon videos on YouTube Kids, the parental controls completely disabled by some previously installed app. The screen was bright, a mess of loud colors and flashing characters, overwhelming my eyes. my 2-year-old daughter looked anxious, upset, and I immediately knew something was wrong. As we talked it out, I realized she had been using an app called \"Superfunnies\" without me knowing - which wasn't even available for purchase from our main online stores due to being flagged as inappropriate content for young children. I later learned that Superfunnies allowed kids to download custom, unregulated YouTube Kids videos - essentially bypassing all safety features.\n\nThe mechanism behind this behavior is the desire for instant access and freedom. my 2-year-old daughter wanted to be able to create content on her own, but didn't fully understand the consequences or implications. She also lacked guidance on digital citizenship and online safety. In our conversation, I reassured her that there were ways to explore creative expression while maintaining boundaries and safety.\n\nTonight, take a look at the apps your child is using, or try to set up parental controls if they aren't already in place. Here are some general resources you can use to learn more about safe internet usage.\n\nClosing question: Can you have open, honest conversations with your child about digital privacy and safety in simple, accessible language?\n\nWe put the same thinking into a free five-step family agreement covering screen time, safety and respect: digitalguardianwellness.org/family-agreements\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "What your teen's app list says about their privacy.\n\nThat is the version of this I keep coming back to.\n\nIn our house the phone is rarely the problem. It is the fastest answer to an older question...\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "I remember walking into my living room one afternoon last year, seeing my 8-year-old child scrolling through her tablet, staring at an endless loop of creepy cartoon videos on YouTube Kids, the parental controls completely disabled by some previously installed app. The screen was bright, a mess of loud colors and flashing characters, overwhelming my eyes. My child looked anxious, upset, and I immediately knew something was wrong. As we talked it out, I realized she had been using an app called \"Superfunnies\" without me knowing \u2014 which wasn't even available for purchase from our main online stores due to being flagged as inappropriate content for young children. I later learned that Superfunnies allowed kids to download custom, unregulated YouTube Kids videos \u2014 essentially bypassing all safety features.\n\nThe mechanism behind this behavior is the desire for instant access and freedom. My child wanted to be able to create content on her own, but didn't fully understand the consequences or implications. She also lacked guidance on digital citizenship and online safety. In our conversation, I reassured her that there were ways to explore creative expression while maintaining boundaries and safety.\n\nTonight, take a look at the apps your child is using, or try to set up parental controls if they aren't already in place. Here are some general resources you can use to learn more about safe internet usage.\n\nClosing question: Can you have open, honest conversations with your child about digital privacy and safety in simple, accessible language?",
+            "platforms_posted": [],
+            "type": "TOFU",
+            "pillar": "Safety",
+            "topic": "What your teen's app list says about their privacy",
+            "audience": "All",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -681,7 +707,7 @@
             "day_35_c1"
         ]
     },
-    "last_topic": "The notebook habit that kept my product work human",
+    "last_topic": "What your teen's app list says about their privacy",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
