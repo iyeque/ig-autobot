@@ -1,5 +1,5 @@
 {
-    "current_day_index": 36,
+    "current_day_index": 37,
     "history": [
         {
             "day": 1,
@@ -495,9 +495,35 @@
             "day": 36,
             "timestamp": "2026-12-14T02:36:29.790193",
             "image": "images/day36_20261214_023531.jpg"
+        },
+        {
+            "day": 37,
+            "timestamp": "2026-12-15T08:51:22.615911",
+            "image": "images/day37_20261215_085018.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_37_c1",
+            "timestamp": "20261215_085018",
+            "image": "images/day37_20261215_085018.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "The frantic search for lost cords stopped cold this morning.\n\nI set up a station on the kitchen counter at 6:15 AM so both my daughter\u2019s nighttime bottle and our own phones could plug in while I made tea. When the tablet, phone, and sippy cup were all tethered to that single outlet, the chaos vanished.\n\nBy 9:30 PM, the habit had taken hold. We never looked under beds or inside drawers again.\n\nTonight you might try placing your most-used devices in one visible spot before dinner begins. Does labeling that corner \"our charging zone\" help keep clutter off the floor?\n\nIf you want a plan instead of another promise, build one with our free screen-time and family-agreement tools: digitalguardianwellness.org/screen-time\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "Charger station sanity: plugged in devices = less lost time & less clutter.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "I set up the charger station on the kitchen counter at six fifteen in the morning so both my daughter\u2019s nighttime bottle and our own phones could be plugged in while I made tea. When everything\u2014tablet, phone, sippy cup\u2014was tethered to that single outlet, the frantic search for cords stopped cold. By nine thirty that evening the habit had taken hold: we never looked under beds or inside drawers again. Tonight you might try placing your most-used devices in one visible spot before dinner begins. Does labeling that corner \u201cour charging zone\u201d help keep clutter off the floor?",
+            "platforms_posted": [],
+            "type": "TOFU",
+            "pillar": "Reset",
+            "topic": "The charger rule that fixed our morning chaos: one station, one time",
+            "audience": "Kids/Teens",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -688,7 +714,7 @@
             "day_36_c1"
         ]
     },
-    "last_topic": "What your teen's app list says about their privacy",
+    "last_topic": "The charger rule that fixed our morning chaos: one station, one time",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
