@@ -1,5 +1,5 @@
 {
-    "current_day_index": 38,
+    "current_day_index": 39,
     "history": [
         {
             "day": 1,
@@ -505,9 +505,35 @@
             "day": 38,
             "timestamp": "2026-12-15T11:25:56.967705",
             "image": "images/day38_20261215_112516.jpg"
+        },
+        {
+            "day": 39,
+            "timestamp": "2026-12-16T05:09:55.547473",
+            "image": "images/day39_20261216_050801.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_39_c1",
+            "timestamp": "20261216_050801",
+            "image": "images/day39_20261216_050801.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "The third change we made wasn\u2019t about setting limits or blocking apps, it was simply pausing before I reached for my phone.\n\nLast Tuesday at 7:15 PM, I sat on our kitchen floor while Lily stacked wooden blocks. I realized I had been automatically grabbing my phone every time she paused to look at me. I used to pick it up to ask how her day went, but now I count to three. I keep my hands still until I make eye contact or give her a hug. That small delay gave me space to choose connection over distraction, and it cut our evening arguments in half.\n\nTry this tonight: When your child interrupts you while you\u2019re on your phone, pause for three seconds. Keep your hands away from the screen and say their name first.\n\nWhat triggers your own urge to check your phone when you\u2019re with your child?\n\nWe put the same thinking into a free five-step family agreement covering screen time, safety and respect: digitalguardianwellness.org/family-agreements\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "Try pausing for 3 seconds tonight when your child interrupts you on your phone. Keep hands still, say their name, and connect.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "Last Tuesday at 7:15 p.m., I sat on our kitchen floor while Lily stacked her wooden blocks, and I realized I\u2019d been reaching for my phone every time she paused to look at me. The third change we made wasn\u2019t about limits or apps\u2014it was about replacing my own automatic reach with a simple pause. I\u2019d pick up my phone the moment she stopped playing to ask how her day went, but now I count to three first, keeping my hands still until I\u2019ve made eye contact or given her a hug. That small delay gave me space to choose connection over distraction, and it cut our evening arguments in half.\n\nTry this tonight: When your child interrupts you while you\u2019re on your phone, pause for three seconds before responding. Keep your hands away from the screen and say their name first.\n\nHave you noticed what triggers your own urge to check your phone when you\u2019re with your child?",
+            "platforms_posted": [],
+            "type": "MOFU",
+            "pillar": "Safety",
+            "topic": "The 3 changes that cut our family screen battles by half",
+            "audience": "Professionals",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -702,7 +728,7 @@
             "day_38_c1"
         ]
     },
-    "last_topic": "How our family reclaimed attention without banning phones",
+    "last_topic": "The 3 changes that cut our family screen battles by half",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
