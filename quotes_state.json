@@ -30,9 +30,10 @@
     28,
     29,
     30,
-    31
+    31,
+    32
   ],
-  "last_posted_id": 31,
+  "last_posted_id": 32,
   "schedule": [
     {
       "id": 30,
@@ -913,6 +914,11 @@
       "id": 31,
       "title": "Futility of perfection",
       "posted_at": "2026-12-17T01:14:00.762224Z"
+    },
+    {
+      "id": 32,
+      "title": "Wabi-sabi",
+      "posted_at": "2026-12-17T10:42:59.086564Z"
     }
   ],
   "posted_fingerprints": [
@@ -946,7 +952,8 @@
     "f170b5c7a6ecb92f345ee1b22a0b0a0038d88fd2",
     "88558aef3eafb74513f400b53dfdc4e72e0ec715",
     "6df1a42fbb0cd1aa568fd55a0f4fc5a04b5e10bf",
-    "e6dcde364b1d214b735fed278d5d630504de41ac"
+    "e6dcde364b1d214b735fed278d5d630504de41ac",
+    "5b815644ef39a4231d38b11008b024cc2a7f8c50"
   ],
   "facebook_posted_ids": [
     13,
@@ -967,6 +974,7 @@
     28,
     29,
     30,
-    31
+    31,
+    32
   ]
 }
