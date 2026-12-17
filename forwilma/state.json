@@ -1,5 +1,5 @@
 {
-    "current_day_index": 40,
+    "current_day_index": 41,
     "history": [
         {
             "day": 1,
@@ -515,9 +515,35 @@
             "day": 40,
             "timestamp": "2026-12-16T20:25:13.543450",
             "image": "images/day40_20261216_202323.jpg"
+        },
+        {
+            "day": 41,
+            "timestamp": "2026-12-17T17:18:27.115877",
+            "image": "images/day41_20261217_171702.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_41_c1",
+            "timestamp": "20261217_171702",
+            "image": "images/day41_20261217_171702.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "Do you check your teen's app usage regularly?\n\nWe built a feature nobody asked for, and it became the one we kept finishing. I assumed people wanted more control, more data, more settings. What they actually needed was a quiet reminder when a boundary was about to be crossed. The first version was clunky. I watched someone ignore it and realized I was overcomplicating things. The lesson wasn't to add more stuff; it was to pay attention to the exact moment the tool is supposed to help. That shift changed everything more than any customer request.\n\nWhat is the quiet feature you wish a tool you use already had?\n\nVote in the poll, then tell us the one rule your house actually keeps.\n\nTell us what happened in your house: digitalguardianwellness.org/community\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "I wish there was a gentle nudge instead of a lecture. What quiet feature do you wish you already had?\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "do you check your teen's app usage regularly.\n\nThe feature nobody asked for became the one we kept building. It was not the flashy upgrade; it was the quiet reminder that appeared when a boundary was about to be crossed. I had assumed people would want more control, more data, more settings. What they wanted was a gentler nudge at the moment it mattered. The first version was clumsy, and we changed it after watching someone ignore it. The lesson was not to build more; it was to pay attention to the moment the tool was supposed to help. That changed the roadmap more than any customer request.\n\nWhat is the quiet feature you wish a tool you use already had?",
+            "platforms_posted": [],
+            "type": "MOFU",
+            "pillar": "Builder",
+            "topic": "Poll: do you check your teen's app usage regularly?",
+            "audience": "Kids/Teens",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -716,7 +742,7 @@
             "day_40_c1"
         ]
     },
-    "last_topic": "The pivot that almost killed Guardd but made it better",
+    "last_topic": "Poll: do you check your teen's app usage regularly?",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
