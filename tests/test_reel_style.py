@@ -1,5 +1,6 @@
 import importlib.util
 import pathlib
+import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "hyperframes" / "compositions" / "templates"
@@ -10,18 +11,29 @@ GEN = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(GEN)
 
 
-class TestReelStyle:
-    def test_educational_save_veil_is_dark_not_light(self):
+class TestReelStyle(unittest.TestCase):
+    def test_educational_save_has_no_full_screen_veil(self):
         html = (TEMPLATES / "educational-save.html").read_text(encoding="utf-8")
         assert "brightness(0.85)" in html
-        assert "rgba(15,23,42,0.52)" in html
+        assert "bg-veil" not in html
+        assert "rgba(15,23,42,0.52)" not in html
         assert "rgba(254,242,242,.70)" not in html
 
-    def test_educational_save_frame_is_text_safe(self):
+    def test_educational_save_frame_is_light_text_safe(self):
         html = (TEMPLATES / "educational-save.html").read_text(encoding="utf-8")
-        assert "background: linear-gradient(180deg, rgba(15,23,42,0.88), rgba(15,23,42,0.70)" in html
+        assert "background: linear-gradient(180deg, rgba(15,23,42,0.55), rgba(15,23,42,0.40))" in html
         assert "color: #ffffff" in html
-        assert "text-shadow: 0 4px 14px rgba(0,0,0,0.6)" in html
+        assert "text-shadow: 0 2px 8px rgba(0,0,0,0.95)" in html
+
+    def test_portrait_scrim_is_lightened_for_bottom_text(self):
+        html = (TEMPLATES / "portrait-editorial.html").read_text(encoding="utf-8")
+        assert "rgba(15,23,42,0.25) 42%" in html
+        assert "rgba(15,23,42,0.68) 100%" in html
+        assert "rgba(15,23,42,0.62) 0%" in html
+        assert ".scrim-top" in html
+        assert "color: var(--cream);\n      text-shadow: 0 2px 10px rgba(0,0,0,0.95)" in html
+        assert ".slide-bottom .slide-headline" in html
+        assert "color: rgba(255,247,232,0.62);\n      z-index: 11;" in html
 
     def test_bold_bright_card_is_white_and_above_veil(self):
         html = (TEMPLATES / "bold-bright.html").read_text(encoding="utf-8")
@@ -31,17 +43,71 @@ class TestReelStyle:
         assert "box-shadow: 0 18px 50px rgba(15,23,42,0.25)" in html
         assert "opacity: 0.85" in html
 
-    def test_hook_machine_has_dark_frame_panel_and_opaque_end(self):
+    def test_end_cards_are_dimmed_blurred_not_opaque(self):
+        def block(html, start, end):
+            start_idx = html.index(start)
+            end_idx = html.index(end, start_idx)
+            return html[start_idx:end_idx]
+
+        hook = (TEMPLATES / "hook-machine.html").read_text(encoding="utf-8")
+        hook_block = block(hook, ".end-screen {", ".end-cta {")
+        assert "rgba(15,23,42,0.62)" in hook_block
+        assert "backdrop-filter: blur(12px)" in hook_block
+        assert "0.96" not in hook_block
+
+        edu = (TEMPLATES / "educational-save.html").read_text(encoding="utf-8")
+        edu_block = block(edu, ".end-save {", ".save-emoji {")
+        assert "rgba(15,23,42,0.60)" in edu_block
+        assert "backdrop-filter: blur(14px)" in edu_block
+        assert "0.88" not in edu_block
+        assert ".save-emoji" in edu and "color: var(--accent-2)" in edu
+
+        portrait = (TEMPLATES / "portrait-editorial.html").read_text(encoding="utf-8")
+        portrait_block = block(portrait, ".end-card {", ".end-card .eyebrow {")
+        assert "rgba(15,23,42,0.70)" in portrait_block
+        assert "backdrop-filter: blur(14px)" in portrait_block
+        assert "0.97" not in portrait_block
+
+        bold = (TEMPLATES / "bold-bright.html").read_text(encoding="utf-8")
+        bold_block = block(bold, ".end-card {", ".end-card .headline {")
+        assert "rgba(15,23,42,0.66)" in bold_block
+        assert "backdrop-filter: blur(12px)" in bold_block
+        assert "var(--ink)" not in bold_block
+
+    def test_hook_machine_has_no_opaque_frame_panel(self):
         html = (TEMPLATES / "hook-machine.html").read_text(encoding="utf-8")
-        assert "background: var(--brand-bg)" in html
-        assert ".frame-panel" in html
-        assert 'id="frame-panel"' in html
+        assert ".frame-panel" not in html
+        assert "text-shadow: 0 2px 6px rgba(0,0,0,0.95)" in html
         assert "z-index: 6" in html
         assert "left: 9%" in html
         assert 'tl.fromTo("#hook"' in html
 
+    def test_hook_machine_fades_each_beat_before_end(self):
+        import re
 
-class TestWigmanReelStyle:
+        data = GEN._prepare_hook_machine(
+            "9002",
+            "",
+            "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive twentysix twentyseven twentyeight twentynine thirty",
+            "Topic",
+            9,
+            GEN.DEFAULT_BRAND_NAME,
+            GEN.DEFAULT_BRAND_HANDLE,
+            None,
+        )
+        assert len(data["beats"]) == 6
+        assert data["end_start"] == 7.0
+        fade_times = [
+            float(match)
+            for part in data["timeline_parts"]
+            if "opacity: 0, duration: 0.2" in part
+            for match in re.findall(r"opacity: 0, duration: 0\.2[^\n]*?\}, ([0-9.]+)\)", part)
+        ]
+        assert fade_times
+        assert max(fade_times) < data["end_start"]
+
+
+class TestWigmanReelStyle(unittest.TestCase):
     def test_template_headline_and_body_are_light_on_dark(self):
         html = (TEMPLATES / "educational-save.html").read_text(encoding="utf-8")
         assert "color: #ffffff" in html

@@ -111,7 +111,9 @@
     }
     .end-card {
       position: absolute; inset: 0;
-      background: var(--ink);
+      background: linear-gradient(180deg, rgba(15,23,42,0.66), rgba(15,23,42,0.56));
+      -webkit-backdrop-filter: blur(12px) saturate(1.1);
+      backdrop-filter: blur(12px) saturate(1.1);
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       gap: 30px;
@@ -119,17 +121,20 @@
       z-index: 10;
     }
     .end-card .headline {
+      text-shadow: 0 2px 12px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
       font-size: 64px;
       font-weight: 900;
       color: var(--accent-2);
       text-align: center;
     }
     .end-card .sub {
+      text-shadow: 0 2px 12px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
       font-size: 28px;
       color: #cbd5e1;
       text-align: center;
     }
     .end-card .handle {
+      text-shadow: 0 2px 12px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
       font-size: 22px;
       color: var(--accent-3);
       font-weight: 700;

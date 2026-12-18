@@ -39,10 +39,10 @@
       gap: 18px;
       opacity: 0;
       transform: scale(0.9);
-      background: linear-gradient(180deg, rgba(15,23,42,0.88), rgba(15,23,42,0.70));
+      background: linear-gradient(180deg, rgba(15,23,42,0.55), rgba(15,23,42,0.40));
       border-radius: 18px;
       color: #ffffff;
-      text-shadow: 0 4px 14px rgba(0,0,0,0.6);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 8px 28px rgba(0,0,0,0.8);
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
     }
@@ -73,6 +73,7 @@
       max-width: 92%;
       overflow-wrap: anywhere;
       word-break: break-word;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 8px 28px rgba(0,0,0,0.8);
     }
     .highlight {
       background: var(--accent-2);
@@ -101,7 +102,9 @@
     }
     .end-save {
       position: absolute; inset: 0;
-      background: var(--ink);
+      background: linear-gradient(180deg, rgba(15,23,42,0.60), rgba(15,23,42,0.50));
+      -webkit-backdrop-filter: blur(14px) saturate(1.1);
+      backdrop-filter: blur(14px) saturate(1.1);
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       gap: 25px;
@@ -112,6 +115,7 @@
     .save-emoji {
       font-size: 80px;
       line-height: 1;
+      color: var(--accent-2);
     }
     .save-text {
       font-size: 48px;
@@ -119,17 +123,20 @@
       color: var(--accent-2);
       text-align: center;
       text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
     }
     .save-sub {
       font-size: 24px;
       color: #e2e8f0;
       text-align: center;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
     }
     .handle-row {
       font-size: 20px;
       color: var(--accent-3);
       font-weight: 700;
       letter-spacing: 0.1em;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
     }
     .bg-image {
       position: absolute; inset: 0;
@@ -137,11 +144,6 @@
       background-size: cover; background-position: center;
       filter: brightness(0.85) saturate(1.2);
       z-index: 0;
-    }
-    .bg-veil {
-      position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(15,23,42,0.52), rgba(15,23,42,0.40));
-      z-index: 1;
     }
     .progress-bar {
       position: absolute;
@@ -159,7 +161,7 @@
       letter-spacing: 0.2em;
       color: #F8FAFC;
       opacity: 0.75;
-      z-index: 4;
+      z-index: 11;
     }
   </style>
 </head>
@@ -169,7 +171,6 @@
     <audio id="bg-audio" data-start="0" data-duration="{{ duration_s }}" data-track-index="2" data-volume="0.6" src="{{ audio_path }}" muted playsinline></audio>
     {% endif %}
     <div class="bg-image" id="bg"></div>
-    <div class="bg-veil"></div>
     <div class="progress-bar" id="progress"></div>
 
     <!-- Frames -->

@@ -48,8 +48,18 @@
       height: 58%;
       background: linear-gradient(180deg,
         rgba(15,23,42,0) 0%,
-        rgba(15,23,42,0.35) 42%,
-        rgba(15,23,42,0.88) 100%);
+        rgba(15,23,42,0.25) 42%,
+        rgba(15,23,42,0.68) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .scrim-top {
+      position: absolute; left: 0; right: 0; top: 0;
+      height: 46%;
+      background: linear-gradient(180deg,
+        rgba(15,23,42,0.62) 0%,
+        rgba(15,23,42,0.30) 45%,
+        rgba(15,23,42,0) 100%);
       z-index: 2;
       pointer-events: none;
     }
@@ -94,8 +104,8 @@
     }
     .slide-top .slide-headline {
       font-size: 84px;
-      color: var(--ink);
-      text-shadow: 0 2px 22px rgba(255,255,255,0.45);
+      color: var(--cream);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
     }
     .slide-sub {
       margin: 0;
@@ -107,8 +117,14 @@
       text-shadow: 0 4px 20px rgba(0,0,0,0.5);
     }
     .slide-top .slide-sub {
-      color: rgba(15,23,42,0.78);
-      text-shadow: 0 2px 18px rgba(255,255,255,0.4);
+      color: rgba(255,247,232,0.92);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
+    }
+    .slide-bottom .slide-headline {
+      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
+    }
+    .slide-bottom .slide-sub {
+      text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 8px 28px rgba(0,0,0,0.8);
     }
     .slide-num {
       position: absolute;
@@ -120,8 +136,8 @@
       text-shadow: 0 2px 14px rgba(0,0,0,0.45);
     }
     .slide-top .slide-num {
-      color: rgba(15,23,42,0.55);
-      text-shadow: none;
+      color: rgba(255,247,232,0.90);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
     }
     .end-card {
       position: absolute; inset: 0;
@@ -132,7 +148,9 @@
       justify-content: center;
       gap: 24px;
       padding: 60px;
-      background: linear-gradient(180deg, rgba(15,23,42,0.90), rgba(15,23,42,0.97));
+      background: linear-gradient(180deg, rgba(15,23,42,0.70), rgba(15,23,42,0.60));
+      -webkit-backdrop-filter: blur(14px) saturate(1.1);
+      backdrop-filter: blur(14px) saturate(1.1);
       opacity: 0;
     }
     .end-card .eyebrow {
@@ -165,6 +183,12 @@
       letter-spacing: 0.08em;
       color: var(--accent);
     }
+    .end-card .eyebrow,
+    .end-card .headline,
+    .end-card .sub,
+    .end-card .handle {
+      text-shadow: 0 2px 12px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
+    }
     .corner-logo {
       position: absolute;
       right: 32px; bottom: 28px;
@@ -174,6 +198,7 @@
       letter-spacing: 0.22em;
       text-transform: uppercase;
       color: rgba(255,247,232,0.62);
+      z-index: 11;
     }
   </style>
 </head>
@@ -184,6 +209,7 @@
     {% endif %}
     <div class="bg-image" id="bg"></div>
     <div class="vignette"></div>
+    <div class="scrim-top"></div>
     <div class="scrim-bottom"></div>
 
     {% for slide in slides %}

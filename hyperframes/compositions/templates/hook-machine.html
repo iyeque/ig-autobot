@@ -40,27 +40,13 @@
       width: 92%; max-width: 960px;
       padding: 28px;
     }
-    .frame-panel {
-      position: absolute;
-      left: 7%; right: 7%; top: 16%; bottom: 16%;
-      z-index: 3;
-      background: var(--brand-bg);
-      border-radius: 18px;
-    }
     .beat {
       position: absolute;
       left: 9%; right: 9%;
-      text-shadow: 0 4px 20px rgba(0,0,0,0.8);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.95), 0 8px 28px rgba(0,0,0,0.85);
       line-height: 1.2;
       z-index: 4;
       will-change: transform, opacity;
-    }
-    .flash {
-      position: absolute; inset: 0;
-      background: #ffffff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 5;
     }
     .hook-frame {
       position: absolute; inset: 0;
@@ -73,7 +59,7 @@
       font-size: 72px;
       font-weight: 900;
       text-align: center;
-      text-shadow: 0 6px 30px rgba(0,0,0,0.9);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 6px 30px rgba(0,0,0,0.9);
       line-height: 1.1;
       color: var(--brand-accent);
       text-transform: uppercase;
@@ -86,7 +72,9 @@
       opacity: 0;
       gap: 20px;
       padding: 40px;
-      background: linear-gradient(180deg, rgba(15,23,42,0.96), rgba(15,23,42,0.96));
+      background: linear-gradient(180deg, rgba(15,23,42,0.62), rgba(15,23,42,0.52));
+      -webkit-backdrop-filter: blur(12px) saturate(1.1);
+      backdrop-filter: blur(12px) saturate(1.1);
     }
     .end-cta {
       font-size: 56px;
@@ -94,13 +82,14 @@
       text-align: center;
       color: var(--brand-hot);
       text-transform: uppercase;
-      text-shadow: 0 4px 20px rgba(0,0,0,0.8);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
     }
     .end-sub {
       font-size: 28px;
       font-weight: 700;
       color: var(--brand-text);
       text-align: center;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 8px 30px rgba(0,0,0,0.8);
     }
     .logo {
       position: absolute;
@@ -120,18 +109,16 @@
     <audio id="bg-audio" data-start="0" data-duration="{{ duration_s }}" data-track-index="2" data-volume="0.6" src="{{ audio_path }}" muted playsinline></audio>
     {% endif %}
     <div class="bg-image" id="bg"></div>
-    <div class="flash" id="flash"></div>
-    <div class="frame-panel" id="frame-panel"></div>
 
     <!-- Hook Frame: visible in first 1.5s -->
     <div class="hook-frame" id="hook">
       <div class="hook-text">{{ hook_text }}</div>
     </div>
 
-    <!-- Beats: rapid-fire, pattern interrupt every 2s -->
+    <!-- Beats: rapid-fire, one phrase at a time -->
     {% for beat in beats %}
     <div class="beat beat-{{ loop.index }}" id="beat{{ loop.index }}"
-         style="top:{{ beat.top }}%; font-size:{{ beat.font_size }}px; font-weight:{{ beat.font_weight }}; opacity:0; transform: translateY(30px) scale(0.9);">
+         style="top:{{ beat.top }}%; font-size:{{ beat.font_size }}px; font-weight:{{ beat.font_weight }}; opacity:0;">
       {{ beat.text }}
     </div>
     {% endfor %}
@@ -148,32 +135,26 @@
       function registerTimeline() {
         const tl = gsap.timeline({ paused: true });
 
-        // 1. Hook frame (first 1.5s) — visible immediately, flash out
+        // 1. Hook frame (first 1.5s) — visible immediately, fade out
         tl.fromTo("#hook", { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1.05, duration: 0.3, ease: "power3.out" }, 0);
         tl.to("#hook", { opacity: 0, scale: 0.95, duration: 0.3, ease: "power2.in" }, 1.2);
 
         // 2. Background: continuous zoom + slight rotation
         tl.to("#bg", { scale: 1.15, rotation: 2, duration: {{ duration_s }}, ease: "none" }, 0);
 
-        // 3. Pattern interrupt flash every 2 beats
-        {% for flash in flashes %}
-        tl.to("#flash", { opacity: 0.7, duration: 0.05, ease: "power4.out" }, {{ flash.time }});
-        tl.to("#flash", { opacity: 0, duration: 0.15, ease: "power2.in" }, {{ flash.time + 0.05 }});
-        {% endfor %}
-
-        // 4. Beats: rapid-fire pop
+        // 3. Beats: rapid-fire pop
         {% for part in timeline_parts %}
         {{ part }}
         {% endfor %}
 
-        // 5. End screen CTA (last 2s)
+        // 4. End screen CTA (last 2s)
         tl.to("#end-screen", { opacity: 1, scale: 1.05, duration: 0.4, ease: "back.out(1.7)" }, {{ end_start }});
         tl.to("#end-screen", { opacity: 0.9, scale: 1, duration: 0.3, ease: "none" }, {{ end_start + 1.5 }});
 
-        // 6. Logo reveal
+        // 5. Logo reveal
         tl.to("#logo", { opacity: 0.9, duration: 0.3, ease: "none" }, {{ end_start }});
 
-        // 7. Loop prep: fade bg back
+        // 6. Loop prep: fade bg back
         tl.to("#bg", { opacity: 0, duration: 0.1, ease: "none" }, {{ duration_s - 0.05 }});
 
         window.__timelines = window.__timelines || {};

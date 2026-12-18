@@ -9,9 +9,7 @@ Four templates map to content pillars:
 """
 import argparse
 import json
-import os
 import re
-import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -180,17 +178,17 @@ def split_phrases(text: str, max_words: int = 6) -> list:
 
 def _prepare_hook_machine(post_id, image_rel_path, caption_text, topic, duration_s,
                           brand_name, brand_handle, audio_path):
-    """Fast cuts, hook frame first, pattern interrupts every 2 beats, loopable."""
+    """Fast cuts, hook frame first, one phrase at a time, loopable."""
     phrases = split_phrases(caption_text, max_words=5)[:6]
     if not phrases:
         phrases = [topic or "Insight"]
 
     beats = []
     timeline_parts = []
-    flashes = []
-    cursor = 1.5  # hook frame occupies 0–1.5s
+    cursor = 1.5  # hook frame occupies 0-1.5s
+    end_start = round(duration_s - 2.0, 2)
     total = len(phrases)
-    slot = max(1.5, (duration_s - 3.5) / max(total, 1))
+    slot = max(0.75, min(1.5, (end_start - 2.1) / max(total, 1)))
 
     for idx, text in enumerate(phrases):
         top = 25 + idx * 10
@@ -201,12 +199,18 @@ def _prepare_hook_machine(post_id, image_rel_path, caption_text, topic, duration
             "text": text.upper(),
         })
         timeline_parts.append(
-            f'tl.to("#beat{idx+1}", {{ opacity: 1, y: 0, scale: 1, '
-            f'duration: 0.25, ease: "back.out(1.7)" }}, {round(cursor, 2)})'
+            f'tl.fromTo("#beat{idx+1}", {{ opacity: 0, y: 30, scale: 0.9 }}, '
+            f'{{ opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(1.7)" }}, '
+            f'{round(cursor, 2)})'
         )
-        if idx > 0 and idx % 2 == 0:
-            flashes.append({"time": round(cursor - 0.1, 2)})
         cursor += slot
+        # Clear each beat before the next one and before the end card, so the
+        # CTA is never covered by a lingering phrase.
+        fade_at = round(min(cursor - 0.2, end_start - 0.15), 2)
+        timeline_parts.append(
+            f'tl.to("#beat{idx+1}", {{ opacity: 0, duration: 0.2, ease: "power2.in" }}, '
+            f'{fade_at})'
+        )
 
     return {
         "composition_name": f"bundle-{sanitize_identifier(str(post_id))}",
@@ -214,9 +218,8 @@ def _prepare_hook_machine(post_id, image_rel_path, caption_text, topic, duration
         "duration_s": duration_s,
         "hook_text": (topic or phrases[0] or "HOOK").upper(),
         "beats": beats,
-        "flashes": flashes,
         "timeline_parts": timeline_parts,
-        "end_start": round(duration_s - 2.0, 2),
+        "end_start": end_start,
         "brand_name": brand_name,
         "audio_path": audio_path or "",
     }
