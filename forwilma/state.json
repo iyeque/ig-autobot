@@ -1,5 +1,5 @@
 {
-    "current_day_index": 41,
+    "current_day_index": 42,
     "history": [
         {
             "day": 1,
@@ -520,9 +520,35 @@
             "day": 41,
             "timestamp": "2026-12-17T17:18:27.115877",
             "image": "images/day41_20261217_171702.jpg"
+        },
+        {
+            "day": 42,
+            "timestamp": "2026-12-18T16:53:42.105480",
+            "image": "images/day42_20261218_165247.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_42_c1",
+            "timestamp": "20261218_165247",
+            "image": "images/day42_20261218_165247.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "My living room is currently a disaster zone of blocks, and my 2-year-old is currently the only thing making sense in it.\n\nSix months ago, I noticed something shift. My daughter started navigating touchscreens with way too much ease. Suddenly, the iPad wasn't just for educational apps; it was a toy. I looked at us-husband, me, Sophia-and we were all staring at glowing rectangles. Studies suggest too much screen time for little ones can impact their attention spans and physical activity. It made me pause. Were we trading presence for convenience?\n\nWe get sucked in by the ease of it all. The promise that staying connected means we're doing better. But it\u2019s actually pulling us apart. Tonight, I\u2019m putting my phone down before bed. I want to wake up present, and I want her to see that real life is better than a screen.\n\nHow do you manage that balance between the benefits of technology and the need for real connection?\n\nThis is why we are building the browser extension and desktop app \u2014 boundaries that live where the distraction does. Free tools and field notes: digitalguardianwellness.org\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "I'm putting my phone away tonight to model better habits for Sophia. I want to be present in the morning. How do you balance tech and connection?\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "I'm still sitting on my couch, surrounded by toys scattered all over the room. My little Sophia is playing with blocks in front of her, completely absorbed in building a tower. I sit next to her, watching her giggle as she knocks down the structure. It's moments like these that make me feel grateful and happy to be her mom. \n\nAbout six months ago, our digital lives started changing dramatically. The way we interacted with technology began to shift, and I noticed that Sophia was getting more adept at using devices. She started using an iPad for educational apps, and then gradually moved to playing games on it too. What struck me as unusual was how easily she picked up touch screens. At first, our tech use habits were centered around work and school \u2013 we'd spend hours staring at screens, scrolling through emails, checking social media. But now, it seemed like everyone had become obsessed with their devices.\n\nAround the same time, research emerged suggesting that excessive screen time could have negative effects on young children's physical activity levels and attention span. In fact, studies found that kids who spent more than two hours daily on screen-based activities were at higher risk of obesity and decreased cognitive abilities (Hinkley et al., 2012; Taylor et al., 2017). This knowledge made me wonder if our increasing reliance on devices was having a similar impact on our family life. Were we sacrificing quality time with Sophia for the sake of convenience?\n\nAs I reflect on this period, I realize that our behaviour changed due to societal pressure, marketing, and the ease of access to technology. We got caught up in the idea that being constantly connected would improve our lives, but ultimately, it was making us less present in our daily interactions. One small action I can take tonight is setting aside my phone before bed, so I'm more mindful when I wake up in the morning. By doing so, I hope to model healthier tech habits for Sophia and make room for more meaningful connections within our family. Closing question: How do you think we can balance the benefits of technology with the need for human connection in our daily lives?",
+            "platforms_posted": [],
+            "type": "MOFU",
+            "pillar": "Builder",
+            "topic": "Sunday reflection: the user review that made me cry",
+            "audience": "Family",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -723,7 +749,7 @@
             "day_41_c1"
         ]
     },
-    "last_topic": "Poll: do you check your teen's app usage regularly?",
+    "last_topic": "Sunday reflection: the user review that made me cry",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
