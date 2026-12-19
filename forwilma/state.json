@@ -1,5 +1,5 @@
 {
-    "current_day_index": 42,
+    "current_day_index": 43,
     "history": [
         {
             "day": 1,
@@ -525,9 +525,35 @@
             "day": 42,
             "timestamp": "2026-12-18T16:53:42.105480",
             "image": "images/day42_20261218_165247.jpg"
+        },
+        {
+            "day": 43,
+            "timestamp": "2026-12-19T16:00:21.571382",
+            "image": "images/day43_20261219_155916.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_43_c1",
+            "timestamp": "20261219_155916",
+            "image": "images/day43_20261219_155916.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "The morning I sat on my kitchen floor at 6:47 AM, my daughter still asleep upstairs, I realized I had just handed over her location data without reading a word. I had tapped \"Agree\" on a tablet app twenty-three minutes earlier while trying to make breakfast.\n\nThat asymmetry-us trusting companies we don't know to protect data we don't understand-is the problem. Research suggests nearly 80% of free children's apps share data with third parties. We don't change because we learn facts; we change because we see our own habits reflected back.\n\nTonight, look at the settings on your child's devices. See which apps want the microphone or camera just to let a toddler scribble. That awareness changes the conversation from fear to action. If I, a professional who knows better, can miss these details, what chance does the average parent really have?\n\nWe put the same thinking into a free five-step family agreement covering screen time, safety and respect: digitalguardianwellness.org/family-agreements\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "We tap 'agree' without reading. Tonight, check your kid's app permissions. It\u2019s scary but necessary.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "I remember the morning I sat on my kitchen floor at 6:47 AM, my daughter still asleep upstairs, scrolling through the privacy policies of apps I'd installed on her tablet without really reading them. One sentence stopped me cold: \"We may collect location data from children under six.\" I'd tapped \"Agree\" twenty-three minutes earlier while making her breakfast.\n\nThat moment started Digital Guardian.\n\nThe mechanism isn't complicated. Parents like me treat app permissions as social contracts \u2014 we trust the company, we tap accept, we move on. But the asymmetry is what matters. We're handing over data we don't fully understand to companies whose business models depend on holding it indefinitely. Research published by the University of Washington in 2019 found that nearly 80% of free children's apps shared data with third parties, often for advertising purposes, sometimes without clear disclosure. The behavioural change doesn't happen because parents learn a fact. It happens because they see their own behaviour reflected back to them in a way that feels personal and urgent.\n\nHere's something you can do tonight. Open any device your child uses regularly. Pull up the settings, go to the apps list, and review each one's data access permissions. You won't find anything dramatic in most cases. But you will start to notice patterns \u2014 which apps ask for camera access, which want microphones, which want location even when the app appears to be a simple drawing tool. That awareness alone shifts the conversation from fear to informed choice.\n\nThe honest question I'm left with is this: if professionals like us can miss these details when we know to look, what chance does an average parent have?",
+            "platforms_posted": [],
+            "type": "MOFU",
+            "pillar": "Safety",
+            "topic": "The app audit that changed how we talk about safety",
+            "audience": "Professionals",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -730,7 +756,7 @@
             "day_42_c1"
         ]
     },
-    "last_topic": "Sunday reflection: the user review that made me cry",
+    "last_topic": "The app audit that changed how we talk about safety",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
