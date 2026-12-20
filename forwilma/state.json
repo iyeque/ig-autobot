@@ -1,5 +1,5 @@
 {
-    "current_day_index": 43,
+    "current_day_index": 44,
     "history": [
         {
             "day": 1,
@@ -530,9 +530,35 @@
             "day": 43,
             "timestamp": "2026-12-19T16:00:21.571382",
             "image": "images/day43_20261219_155916.jpg"
+        },
+        {
+            "day": 44,
+            "timestamp": "2026-12-20T16:17:14.602814",
+            "image": "images/day44_20261220_161630.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_44_c1",
+            "timestamp": "20261220_161630",
+            "image": "images/day44_20261220_161630.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "Tuesday evening, 7 PM. The kitchen smells of roasted chicken and garlic. My daughter is stacking blocks on the table, a perfect, unsteady tower.\n\nWe started a five-minute quiet transition before dinner. It cuts the rush and stops the meltdowns. Tonight, I just sat there. I didn't fix her tower. I didn't tell her what to do.\n\nIt is hard to just watch, but that quiet observation is what helps her learn. It is about slowing down the transition so she doesn't have to fight to get her bearings.\n\nWhen you look at your own routine, what part feels the most flexible?\n\nIf you want a plan instead of another promise, build one with our free screen-time and family-agreement tools: digitalguardianwellness.org/screen-time\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "Tonight I\u2019m sitting with Lily while she plays. No interruptions, just watching. It\u2019s a small way to practice patience.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "The memory I hold most clearly is Tuesday evening around 7:00 PM in our kitchen, where the air smelled distinctly of roasted chicken and garlic, and on the wooden table sat my two-year-old daughter, Lily, carefully stacking a tower of colorful wooden blocks, a perfect, unsteady structure of primary colors.\n\nThe shift happened because we started using a structured transition before dinner, which involved a five-minute quiet activity together, like listening to a short song or looking at a picture book, which helped regulate her attention before the meal began, thereby reducing the immediate need for a meltdown when she was presented with food, which aligns with research on managing sensory input during mealtimes.\n\nTonight, I think trying just sitting with her while she plays with those blocks without any interruptions is a small thing we can do, which is an opportunity to practice patient observation instead of immediately jumping in to fix things, which supports her developing self-regulation skills.\n\nWhen you look at your own routine now, what part feels the most flexible?",
+            "platforms_posted": [],
+            "type": "MOFU",
+            "pillar": "Reset",
+            "topic": "The dinner-table check-in that replaced screen-time fights",
+            "audience": "All",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -737,7 +763,7 @@
             "day_43_c1"
         ]
     },
-    "last_topic": "The app audit that changed how we talk about safety",
+    "last_topic": "The dinner-table check-in that replaced screen-time fights",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
