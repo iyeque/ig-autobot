@@ -1,5 +1,5 @@
 {
-    "current_day_index": 44,
+    "current_day_index": 45,
     "history": [
         {
             "day": 1,
@@ -535,9 +535,35 @@
             "day": 44,
             "timestamp": "2026-12-20T16:17:14.602814",
             "image": "images/day44_20261220_161630.jpg"
+        },
+        {
+            "day": 45,
+            "timestamp": "2026-12-21T20:23:50.100797",
+            "image": "images/day45_20261221_202253.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_45_c1",
+            "timestamp": "20261221_202253",
+            "image": "images/day45_20261221_202253.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "Last Thursday at six-thirty, I sat on our kitchen counter while my 2-year-old played nearby. I organized my emails into folders labeled \u201cwork,\u201d \u201cfamily,\u201d and \u201cfun.\u201d The sudden drop in constant screen checking showed me how a simple structure rewires what pops up in front of us. Tonight, pause your notifications so each message lives under its own umbrella instead of bursting across the whole screen. Then ask yourself whether the urge to peek is driven by curiosity or pure habit, because noticing which matters most might just be enough. What happens if every click becomes intentional instead of automatic?\n\nWe are building a browser extension and desktop app to make these boundaries easier to keep. Until then, the free tools are live at digitalguardianwellness.org/screen-time\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "Tonight, pause notifications. Ask if you're curious or just habit. Making every click intentional changes everything.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "Last Thursday evening at six-thirty, I sat on our kitchen counter as my two-year-old played quietly beside me while I organized emails into folders labeled \u201cwork,\u201d \u201cfamily,\u201d and \u201cfun.\u201d The sudden drop in screen glancing\u2014my own\u2014showed how a simple folder habit rewired what pops up in front of us. Tonight, pause your phone notifications so each message lives under its own umbrella instead of bursting across the whole screen. Then ask yourself whether the urge to peek is driven by curiosity or pure habit, because noticing which matters most might just be enough. What happens if every click becomes intentional instead of automatic?",
+            "platforms_posted": [],
+            "type": "MOFU",
+            "pillar": "Focus",
+            "topic": "The notification grouping trick that reduced distraction",
+            "audience": "Kids/Teens",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -744,7 +770,7 @@
             "day_44_c1"
         ]
     },
-    "last_topic": "The dinner-table check-in that replaced screen-time fights",
+    "last_topic": "The notification grouping trick that reduced distraction",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
