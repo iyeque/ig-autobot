@@ -1,5 +1,5 @@
 {
-    "current_day_index": 45,
+    "current_day_index": 46,
     "history": [
         {
             "day": 1,
@@ -540,9 +540,35 @@
             "day": 45,
             "timestamp": "2026-12-21T20:23:50.100797",
             "image": "images/day45_20261221_202253.jpg"
+        },
+        {
+            "day": 46,
+            "timestamp": "2026-12-22T18:07:55.403617",
+            "image": "images/day46_20261222_180717.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_46_c1",
+            "timestamp": "20261222_180717",
+            "image": "images/day46_20261222_180717.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "Predictability is the only tool that works.\n\nLast Tuesday at 7:15 PM, I watched my daughter Emma bang her wooden puzzle pieces against the coffee table, her tiny hands sticky from a peach she ate earlier. I had stashed the tablet in the kitchen drawer and hidden the charger hours before dinner. It wasn\u2019t a sudden change; it was the result of saying \u201cno\u201d calmly every time she asked, then gently steering her toward something else. Eventually, she stopped asking. The pattern was simple: predictability replaced the screen\u2019s chaos. When she couldn't get what she wanted, she found a new way to occupy herself.\n\nTonight, try this: when you say \u201cno\u201d to a screen request, immediately offer one specific alternative like \u201clet\u2019s color\u201d or \u201ctell me a story.\u201d Keep it brief and unwavering.\n\nWhat did you notice in the quiet after you pulled the plug?\n\nWe put the same thinking into a free five-step family agreement covering screen time, safety and respect: digitalguardianwellness.org/family-agreements\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "I stopped saying \"maybe later\" and said \"let's color.\" The quiet returned. Try offering a specific alternative next time.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "Last Tuesday at 7:15 PM, I watched my daughter Emma bang her wooden puzzle pieces against the coffee table, her tiny hands sticky from the peach she\u2019d eaten an hour ago. Before dinner, I\u2019d set the tablet in the kitchen drawer and tucked the key away. The shift wasn\u2019t sudden\u2014it came from consistency. Every request for the device met a calm \u201cno, let\u2019s build instead,\u201d and slowly, without announcement, she stopped asking. The mechanism was simple: predictability replaced the screen\u2019s unpredictability. When she couldn\u2019t access it, her brain learned there was another path, and her attention stayed in the room.\n\nTonight, try this: when you say \u201cno\u201d to a screen request, immediately offer one specific alternative\u2014like \u201clet\u2019s color\u201d or \u201ctell me a story.\u201d Keep it brief and unwavering.\n\nWhat did you notice in the quiet after you pulled the plug?",
+            "platforms_posted": [],
+            "type": "BOFU",
+            "pillar": "Safety",
+            "topic": "The metric that proved our screen-time boundaries were working",
+            "audience": "Family",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -751,7 +777,7 @@
             "day_45_c1"
         ]
     },
-    "last_topic": "The notification grouping trick that reduced distraction",
+    "last_topic": "The metric that proved our screen-time boundaries were working",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
