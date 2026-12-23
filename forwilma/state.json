@@ -1,5 +1,5 @@
 {
-    "current_day_index": 46,
+    "current_day_index": 47,
     "history": [
         {
             "day": 1,
@@ -545,9 +545,35 @@
             "day": 46,
             "timestamp": "2026-12-22T18:07:55.403617",
             "image": "images/day46_20261222_180717.jpg"
+        },
+        {
+            "day": 47,
+            "timestamp": "2026-12-23T18:03:17.811213",
+            "image": "images/day47_20261223_180211.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_47_c1",
+            "timestamp": "20261223_180211",
+            "image": "images/day47_20261223_180211.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "I spent weeks trying to restrict my 2-year-old daughter's screen time, convinced the tablet was the enemy. Then Tuesday night happened. My 2-year-old threw her tablet across the room and slammed puzzle pieces into the floor in frustration. I realized I wasn't managing her usage; I was just managing her reaction to my rules.\n\nThe change happened when I stopped trying to block access and started sitting beside her. Instead of saying \"no,\" I asked, \"What do you think this shape fits into?\" I mirrored her gestures and gently guided her hand to the physical puzzle box on the shelf. She didn't just put the piece in; she got curious about how the digital world connected to the physical one.\n\nYou can try this tonight. Instead of turning off all screens at dinner, sit with your child and ask them to show you one thing they did on their app. Then, point to a nearby book or toy and say, \"Let's try that one next.\"\n\nDo you ever wonder what happens when we trade control for connection?\n\nThis is why we are building the browser extension and desktop app \u2014 boundaries that live where the distraction does. Free tools and field notes: digitalguardianwellness.org\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "I stopped blocking screens and started sitting with her. Tonight, ask your kid to show you one thing on their app, then point to a real toy. Let's try that next.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "Last Tuesday at 8:15 PM, I watched my two-year-old daughter slam her small wooden puzzle pieces onto the kitchen floor, her face scrunched with frustration. I\u2019d bought her a new electronic tablet last month, thinking it would occupy her better. Instead, she\u2019d thrown it across the room, then kicked the coffee table where we usually kept it charging.  \n\nWhat changed wasn\u2019t the device itself, but my approach. I stopped trying to block her access entirely\u2014she just found ways around it anyway\u2014but started sitting beside her, asking questions like, \u201cWhat do you think this shape fits into?\u201d When she pointed at the screen, I mirrored her gesture, then gently guided her hand to the puzzle box on the shelf. That shift from restriction to co-guided exploration made her curious again, not compliant.  \n\nOne small action you can try tonight: Instead of turning off all screens at dinner, sit with your child and ask them to show you one thing they did on the app or game today. Then, point to a nearby book or toy and say, \u201cLet\u2019s try that one next.\u201d  \n\nDo you ever wonder what happens when we trade control for connection?",
+            "platforms_posted": [],
+            "type": "BOFU",
+            "pillar": "Builder",
+            "topic": "Why the market didn't need another blocker, it needed a guide",
+            "audience": "Professionals",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -758,7 +784,7 @@
             "day_46_c1"
         ]
     },
-    "last_topic": "The metric that proved our screen-time boundaries were working",
+    "last_topic": "Why the market didn't need another blocker, it needed a guide",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
