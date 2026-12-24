@@ -1,5 +1,5 @@
 {
-    "current_day_index": 47,
+    "current_day_index": 48,
     "history": [
         {
             "day": 1,
@@ -550,9 +550,35 @@
             "day": 47,
             "timestamp": "2026-12-23T18:03:17.811213",
             "image": "images/day47_20261223_180211.jpg"
+        },
+        {
+            "day": 48,
+            "timestamp": "2026-12-24T17:54:49.024395",
+            "image": "images/day48_20261224_175317.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_48_c1",
+            "timestamp": "20261224_175317",
+            "image": "images/day48_20261224_175317.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "Six fifteen on a Tuesday, I was staring at a YouTube video about toddler nutrition while my daughter hummed under the table. I felt heavy and stagnant, staring at blue light instead of connecting with her play. I realized my brain wasn't actually relaxing; it was stuck in \"information processing mode.\" When I finally put the phone down and took my daughter outside for a slow walk, the shift was physical. The streetlights and cool air triggered a sensory reset. Lowering our cortisol and signaling the day was over, we co-regulated through movement rather than competing for attention against a glowing screen.\n\nYou don't have to commit to a long hike. Tonight, when you feel the urge to check your phone, simply leave it in another room and sit on the floor with your child for five minutes. Just observe their play without directing it.\n\nAs you look at your current evening routine, does it truly recharge you, or is it just numbing you?\n\nThis is why we are building the browser extension and desktop app \u2014 boundaries that live where the distraction does. Free tools and field notes: digitalguardianwellness.org\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "My screen wasn't relaxing me. Tonight, I'm leaving the phone in the other room to sit on the floor with her. Sometimes the best reset is just being present.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "It was exactly 6:15 PM on a Tuesday last month. I was sitting at our kitchen island, staring blankly at my phone screen while a YouTube video about toddler nutrition played silently. My two-year-old was playing with her plastic dinosaurs under the table, humming loudly. The house felt heavy and stagnant. Even though we had dinner scheduled for half an hour later, there was no excitement for the evening\u2014just the blue light from my device and a sense of disconnect between me and my daughter\u2019s play.\n\nThat week, Sarah told me about starting nightly walks instead of scrolling before bed. At first, I just wanted quiet, but I realized something important: my brain wasn't actually relaxing by looking at that phone. It was stuck in \"information processing mode.\" When I finally put the phone down and took my daughter outside for a slow walk around the block, the shift was physical. Seeing the streetlights and feeling the cool air triggered a sensory reset. For me, the change came from shifting out of digital stimulation into environmental awareness. This lowered our cortisol levels and signaled to our nervous systems that the day was over. For my daughter, the walk provided predictable sensory input, which is why she stopped being as fussy during her bedtime routine. We were co-regulating through movement rather than competing for attention against a glowing screen.\n\nYou don't have to commit to a long hike or a new habit. Tonight, when you feel the urge to check your phone while your child is playing nearby, simply leave the phone in another room and sit on the floor with them for five minutes. Just observe their play without directing it.\n\nAs you look at your current evening routine, does it truly recharge you, or is it just numbing you?",
+            "platforms_posted": [],
+            "type": "BOFU",
+            "pillar": "Builder",
+            "topic": "What happened when we swapped evening scrolling for walks",
+            "audience": "All",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -765,7 +791,7 @@
             "day_47_c1"
         ]
     },
-    "last_topic": "Why the market didn't need another blocker, it needed a guide",
+    "last_topic": "What happened when we swapped evening scrolling for walks",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
