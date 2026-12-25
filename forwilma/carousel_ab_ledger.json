@@ -52,5 +52,32 @@
       "status": 201,
       "verified": false
     }
+  },
+  "day_49_c1:a": {
+    "post_id": "day_49_c1",
+    "regular_post_id": "day_49_c1",
+    "source": "regular_post",
+    "variant": "a",
+    "image_source": "cloudflare",
+    "slide_source": "reflection",
+    "generated_at": "2026-12-25T20:24:59.260032",
+    "status": "posted",
+    "slides": [
+      "../images/carousel_20261225_202441_slide_1.jpg",
+      "../images/carousel_20261225_202441_slide_2.jpg",
+      "../images/carousel_20261225_202441_slide_3.jpg",
+      "../images/carousel_20261225_202441_slide_4.jpg",
+      "../images/carousel_20261225_202441_slide_5.jpg"
+    ],
+    "posted_at": "2026-12-25T20:25:03.841020",
+    "linkedin_id": null,
+    "linkedin_url": "",
+    "linkedin_response": {
+      "id": null,
+      "urn": null,
+      "raw": "",
+      "status": 201,
+      "verified": false
+    }
   }
 }
