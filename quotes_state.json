@@ -53,9 +53,10 @@
     51,
     52,
     53,
-    54
+    54,
+    55
   ],
-  "last_posted_id": 54,
+  "last_posted_id": 55,
   "schedule": [
     {
       "id": 30,
@@ -1051,6 +1052,11 @@
       "id": 54,
       "title": "Growth mindset rewards resilient",
       "posted_at": "2026-12-26T10:45:47.877504Z"
+    },
+    {
+      "id": 55,
+      "title": "Flaws bring depth",
+      "posted_at": "2026-12-26T23:15:43.639416Z"
     }
   ],
   "posted_fingerprints": [
@@ -1107,7 +1113,8 @@
     "778ffdeaaa8ad443201f8850e44b0f3c4245c604",
     "13942b1ddfe774df59fb025c6c0bf206079b28d6",
     "3b3c03540fa148d104745de5ae2bc92f8b8d07a7",
-    "c2716b487dd2de30729312faa67313160157e089"
+    "c2716b487dd2de30729312faa67313160157e089",
+    "637d1f6c125e938c8dd99117d2965506e7376f78"
   ],
   "facebook_posted_ids": [
     13,
@@ -1151,6 +1158,7 @@
     51,
     52,
     53,
-    54
+    54,
+    55
   ]
 }
