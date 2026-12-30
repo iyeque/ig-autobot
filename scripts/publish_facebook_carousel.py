@@ -46,6 +46,15 @@ def _slide_paths(carousel: dict) -> list[str]:
     return [p for p in paths if p]
 
 
+def _caption_from_slides(carousel: dict) -> str:
+    parts = []
+    for slide in carousel.get("slides") or []:
+        caption = slide.get("caption") if isinstance(slide, dict) else ""
+        if caption:
+            parts.append(str(caption))
+    return "\n\n".join(parts)
+
+
 def _upload_photo(page_id: str, token: str, path: str) -> str:
     url = f"{GRAPH}/{page_id}/photos"
     is_url = path.startswith("http")
@@ -78,8 +87,12 @@ def main() -> None:
     carousel = _load_carousel()
     bundle_id = str(carousel.get("post_id") or "")
     caption = str(carousel.get("post_caption") or "").strip()
+    if not caption and Path("caption.txt").exists():
+        caption = Path("caption.txt").read_text(encoding="utf-8").strip()
     if not caption:
-        print("❌ carousel.json has no post_caption.")
+        caption = _caption_from_slides(carousel)
+    if not caption:
+        print("❌ carousel.json has no post_caption and no slide captions.")
         sys.exit(1)
     if not bundle_id:
         print("❌ carousel.json has no post_id; cannot record the Facebook post.")
