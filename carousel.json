@@ -1,7 +1,27 @@
-[
-  "carousel/slide_1.jpg",
-  "carousel/slide_2.jpg",
-  "carousel/slide_3.jpg",
-  "carousel/slide_4.jpg",
-  "carousel/slide_5.jpg"
-]
+{
+  "post_id": "403",
+  "style": "dark",
+  "post_caption": "The Quiet Rebellion of Enough. We're conditioned to believe that 'enough' is a goal to be reached, a finish line to cross. But what if it's not something we need to achieve, but something we need to allow ourselves to feel? In a world where constant stimulation is the norm, we've forgotten the value of time left over. It's time to reclaim our days, and in doing so, reclaim ourselves. What's the last time you felt truly satisfied with what you had?\n\n#TheNineStitches",
+  "slides": [
+    {
+      "path": "images/carousel_20261230_152958_slide_1.jpg",
+      "caption": "Our screens are suffocating us with more"
+    },
+    {
+      "path": "images/carousel_20261230_152958_slide_2.jpg",
+      "caption": "We're so used to chasing the next thing."
+    },
+    {
+      "path": "images/carousel_20261230_152958_slide_3.jpg",
+      "caption": "What if 'enough' isn't something we need to earn, but something we need to recognize?"
+    },
+    {
+      "path": "images/carousel_20261230_152958_slide_4.jpg",
+      "caption": "Schedule one day a month with nothing on it"
+    },
+    {
+      "path": "images/carousel_20261230_152958_slide_5.jpg",
+      "caption": "In the silence, we'll find the strength to stop"
+    }
+  ]
+}
