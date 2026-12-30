@@ -254,11 +254,13 @@ def main():
         if not active:
             queue = state.get("content_queue", [])
             if not queue:
-                # Fallback: most recently posted bundle, but only if it has not
-                # already been used for a carousel. Rehashing the latest post is
-                # how a carousel run produces "same slides, new caption" repeats.
+                # Fallback: most recently posted unused bundle. Reuse a manifest
+                # that already belongs to it instead of regenerating a newer one;
+                # the workflow commits the first generated slides before the
+                # publisher runs, and regeneration would pick a different post.
                 pbc = state.get("posted_bundle_content") or {}
                 if pbc:
+                    carousel_json = state_dir / "carousel.json"
                     latest_key, latest = _latest_unused_post(state, _load_used_ids(state_dir))
                     if latest is None:
                         print("⏭ No unused carousel source — the carousel run will skip.")
@@ -271,6 +273,11 @@ def main():
                                 pass
                         sys.exit(0)
                     latest_id = str(latest.get("post_id") or latest_key)
+                    if carousel_json.exists() and _carousel_manifest_usable(
+                        carousel_json, state_dir, latest_id
+                    ):
+                        print(f"♻️ Reusing generated manifest for {latest_key}: {str(latest.get('topic'))[:50]}")
+                        sys.exit(0)
                     active = {
                         "post_id": latest_id,
                         "topic": latest.get("topic") or "",
@@ -293,7 +300,8 @@ def main():
 
     # Guard: a posted A/B arm wins even if the workflow cleared the manifest,
     # otherwise a rerun would regenerate and re-post the same carousel.
-    carousel_json = state_dir / "carousel.json"
+    if "carousel_json" not in locals():
+        carousel_json = state_dir / "carousel.json"
     ab_ledger = _load_ab_ledger(state_dir) if args.wilma else {}
     ledger_key = f"{post_id}:{variant}" if args.wilma else None
     if args.wilma and ab_ledger.get(ledger_key, {}).get("status") == "posted":
