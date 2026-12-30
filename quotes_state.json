@@ -60,9 +60,10 @@
     58,
     63,
     68,
-    73
+    73,
+    78
   ],
-  "last_posted_id": 73,
+  "last_posted_id": 78,
   "schedule": [
     {
       "id": 30,
@@ -1093,6 +1094,11 @@
       "id": 73,
       "title": "Wabi-Sabi in the Age of Algorithms #15",
       "posted_at": "2026-12-30T01:01:41.441613Z"
+    },
+    {
+      "id": 78,
+      "title": "Wabi-Sabi in the Age of Algorithms #20",
+      "posted_at": "2026-12-30T11:27:40.739651Z"
     }
   ],
   "posted_fingerprints": [
@@ -1156,7 +1162,8 @@
     "d56c87b2b412130c6fd6468031cfef2822901ea7",
     "59669fb327f99b60e2901590ddadbc0eb45f6573",
     "ff381f0c0069ff30c2824b51c7d7736b59d324d4",
-    "423d3b90da7d1436c19640e344a1d534a1b3b56a"
+    "423d3b90da7d1436c19640e344a1d534a1b3b56a",
+    "9f0f3023d23a504cc610980562e9657a31e964a8"
   ],
   "facebook_posted_ids": [
     13,
@@ -1207,6 +1214,7 @@
     58,
     63,
     68,
-    73
+    73,
+    78
   ]
 }
