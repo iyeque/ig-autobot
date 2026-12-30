@@ -100,10 +100,6 @@ def main() -> None:
         sys.exit(1)
 
     try:
-        state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    except Exception:
-        state = {}
-    try:
         ledger = json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else []
     except Exception:
         ledger = []
