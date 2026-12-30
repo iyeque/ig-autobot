@@ -273,10 +273,18 @@ def main():
                                 pass
                         sys.exit(0)
                     latest_id = str(latest.get("post_id") or latest_key)
-                    if carousel_json.exists() and _carousel_manifest_usable(
-                        carousel_json, state_dir, latest_id
-                    ):
-                        print(f"♻️ Reusing generated manifest for {latest_key}: {str(latest.get('topic'))[:50]}")
+                    manifest_id = ""
+                    if carousel_json.exists():
+                        try:
+                            _manifest = json.loads(carousel_json.read_text(encoding="utf-8"))
+                            if isinstance(_manifest, dict):
+                                manifest_id = str(_manifest.get("post_id") or "")
+                        except Exception:
+                            manifest_id = ""
+                    if manifest_id and _carousel_manifest_usable(
+                        carousel_json, state_dir, manifest_id
+                    ) and _post_number(manifest_id) >= _post_number(latest_id):
+                        print(f"♻️ Reusing generated manifest for {manifest_id}: {str(latest.get('topic'))[:50]}")
                         sys.exit(0)
                     active = {
                         "post_id": latest_id,
