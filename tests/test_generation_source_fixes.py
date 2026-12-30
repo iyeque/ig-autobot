@@ -263,6 +263,16 @@ class CarouselFallbackTest(unittest.TestCase):
         self.assertFalse((root / "carousel.json").exists())
 
 
+    def test_latest_post_selector_uses_leading_id_not_suffix(self):
+        self.assertEqual(gcfb._post_number("382-15s"), 382)
+        self.assertEqual(gcfb._post_number("404"), 404)
+        posted = {
+            "382-15s": {"post_id": "382-15s", "topic": "old"},
+            "404": {"post_id": "404", "topic": "new"},
+        }
+        self.assertEqual(max(posted, key=gcfb._post_number), "404")
+
+
 class PortraitEditorialTest(unittest.TestCase):
     BEATS = [
         "THE PURSUIT OF PERFECTION",

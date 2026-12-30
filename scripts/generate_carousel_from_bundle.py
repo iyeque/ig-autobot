@@ -4,6 +4,7 @@ Generate deterministic carousel slides from the active bundle's topic.
 Writes carousel.json so the publisher picks it up on carousel days.
 """
 import os
+import re
 import sys
 import json
 import argparse
@@ -11,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from bot import generate_carousel, generate_wilma_carousel, _build_carousel_narrative
+from bot import generate_carousel, generate_wilma_carousel, _build_carousel_narrative  # noqa: F401
 from wilma_carousel_slides import _wilma_carousel_slides_from_reflection
 
 
@@ -47,8 +48,8 @@ def _carousel_manifest_usable(
 
 
 def _post_number(value: str) -> int:
-    digits = "".join(ch for ch in str(value) if ch.isdigit())
-    return int(digits) if digits else 0
+    match = re.match(r"(\d+)", str(value))
+    return int(match.group(1)) if match else 0
 
 
 def _load_used_ids(state_dir: Path) -> set[str]:
