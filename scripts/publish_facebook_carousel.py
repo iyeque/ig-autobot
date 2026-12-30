@@ -18,6 +18,7 @@ from publish_facebook import _mark_facebook_posted  # noqa: E402
 GRAPH = "https://graph.facebook.com/v19.0"
 CAROUSEL = Path("carousel.json")
 STATE = Path("state.json")
+LEDGER = Path("carousel_fb_posted.json")
 
 
 def _load_carousel() -> dict:
@@ -102,8 +103,13 @@ def main() -> None:
         state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
     except Exception:
         state = {}
-    posted = (state.get("platform_posted_bundles") or {}).get("facebook") or []
-    if bundle_id in {str(x) for x in posted}:
+    try:
+        ledger = json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else []
+    except Exception:
+        ledger = []
+    if not isinstance(ledger, list):
+        ledger = []
+    if bundle_id in {str(x) for x in ledger}:
         print(f"⏭️ Facebook carousel for {bundle_id} already posted; skipping.")
         return
 
@@ -136,6 +142,9 @@ def main() -> None:
 
     # Record the source bundle, not the feed id, so the normal dedupe logic skips it.
     _mark_facebook_posted(bundle_id)
+    ledger.append(bundle_id)
+    LEDGER.write_text(json.dumps(sorted({str(x) for x in ledger}), indent=2) + "\n", encoding="utf-8")
+    print(f"Recorded Facebook carousel for {bundle_id} in {LEDGER.name}.")
 
 
 if __name__ == "__main__":
