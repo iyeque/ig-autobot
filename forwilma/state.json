@@ -1,5 +1,5 @@
 {
-    "current_day_index": 53,
+    "current_day_index": 54,
     "history": [
         {
             "day": 1,
@@ -580,9 +580,35 @@
             "day": 53,
             "timestamp": "2026-12-29T19:00:52.937185",
             "image": "images/day53_20261229_185924.jpg"
+        },
+        {
+            "day": 54,
+            "timestamp": "2026-12-30T18:39:25.882554",
+            "image": "images/day54_20261230_183816.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_54_c1",
+            "timestamp": "20261230_183816",
+            "image": "images/day54_20261230_183816.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "My daughter was sitting on the rug tapping an old plastic toy phone while I tried to finish work on my laptop. The kitchen light was still on, and the contrast between her analog patience and my buzzing notifications felt heavy.\n\nI realized that most of the screen time anxiety parents feel isn't about a lack of willpower. It is about losing control of the environment. Our habits don't change because we decide to be better; they change because we change the setup.\n\nAt Digital Guardian, we focus on friction and affordances. By placing a charging station in the hallway instead of the bedroom, we remove the mental load of making a decision every time someone reaches for a device. When the healthy choice is the easiest choice, the habit forms naturally.\n\nTonight, try this: pick one room in your home and declare it a device-free sanctuary. You don't need special software. Just leave your phones in another room before you enter that space together. Notice how the energy shifts when the digital tether is physically severed.\n\nWhat is the one device in your home that currently dictates your family\u2019s evening rhythm?\n\nTell us what happened in your house: digitalguardianwellness.org/community\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "Pick a room tonight and leave phones outside. The energy shifts instantly when you cut the digital cord.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "The kitchen light was still on at 6:15 PM last Tuesday when I looked down from my laptop. My two-year-old daughter was sitting on the rug nearby, her thumb rhythmically tapping against the side of an old plastic toy phone while she waited for me to finish typing. The contrast felt sharp\u2014her analog patience versus the buzzing notifications on my screen. That moment stayed with me because it highlighted how our devices don't just exist in our hands; they shape the environment around us.\n\nWhen I started building Digital Guardian, I realized that parental anxiety about screen time often stems from feeling out of control rather than a lack of willpower. The change in how families use technology doesn't happen because we simply decide to be \"better.\" It happens through friction and affordances. By introducing subtle boundaries\u2014like a designated charging station in the hallway instead of the bedroom\u2014we change the default behavior of the house. This reduces the cognitive load of making a decision every time someone reaches for a device. When the physical environment makes a healthy choice easier, the habit follows naturally without constant negotiation.\n\nTonight, try this one small thing: pick one room in your home, like the dining area or a specific corner of the living room, and declare it a \"device-free sanctuary.\" You don't need any special apps to start. Just leave your phones in another room before entering that space together. Notice how the energy in the room shifts when the digital tether is physically severed.\n\nWhat is the one device in your home that currently dictates your family's evening rhythm?",
+            "platforms_posted": [],
+            "type": "TOFU",
+            "pillar": "Builder",
+            "topic": "Poll: would you pay for a family digital wellness tool?",
+            "audience": "Family",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -807,7 +833,7 @@
             "day_53_c1"
         ]
     },
-    "last_topic": "Poll: would you change your habits if you saw the data?",
+    "last_topic": "Poll: would you pay for a family digital wellness tool?",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
