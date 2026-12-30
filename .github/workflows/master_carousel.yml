@@ -85,9 +85,11 @@ jobs:
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          INSTAGRAM_CAROUSEL_WORKFLOW: "1"
         run: |
-          python scripts/prepare_assets.py --platform facebook --state_path state.json
-          python scripts/publish_facebook.py
+          python scripts/agent_publisher.py --brand main --format carousel --platforms facebook --allow-duplicate
 
       - name: Commit state changes
         if: steps.carousel.outputs.has_carousel == 'true'
