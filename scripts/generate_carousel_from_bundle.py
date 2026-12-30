@@ -52,6 +52,20 @@ def _post_number(value: str) -> int:
     return int(match.group(1)) if match else 0
 
 
+def _latest_unused_post(state: dict, used_ids: set[str]):
+    """Latest posted bundle that has not already been used for a carousel."""
+    pbc = state.get("posted_bundle_content") or {}
+    if not isinstance(pbc, dict):
+        return None, None
+    for key in sorted(pbc.keys(), key=_post_number, reverse=True):
+        latest = pbc[key] or {}
+        latest_id = str(latest.get("post_id") or key)
+        if latest_id in used_ids:
+            continue
+        return key, latest
+    return None, None
+
+
 def _load_used_ids(state_dir: Path) -> set[str]:
     path = state_dir / "carousel_used_post_ids.json"
     try:
@@ -245,12 +259,9 @@ def main():
                 # how a carousel run produces "same slides, new caption" repeats.
                 pbc = state.get("posted_bundle_content") or {}
                 if pbc:
-                    latest_key = max(pbc.keys(), key=_post_number)
-                    latest = pbc[latest_key] or {}
-                    latest_id = str(latest.get("post_id") or latest_key)
-                    if latest_id in _load_used_ids(state_dir):
-                        print(f"⏭ Most recent post {latest_key} was already used for a carousel; not rehashing it.")
-                        print("   No new carousel source — the carousel run will skip.")
+                    latest_key, latest = _latest_unused_post(state, _load_used_ids(state_dir))
+                    if latest is None:
+                        print("⏭ No unused carousel source — the carousel run will skip.")
                         # Remove any manifest so the publisher cannot fall back to it.
                         carousel_json = state_dir / "carousel.json"
                         if carousel_json.exists():
@@ -259,6 +270,7 @@ def main():
                             except OSError:
                                 pass
                         sys.exit(0)
+                    latest_id = str(latest.get("post_id") or latest_key)
                     active = {
                         "post_id": latest_id,
                         "topic": latest.get("topic") or "",
@@ -266,7 +278,7 @@ def main():
                         "master_reflection": latest.get("master_reflection") or "",
                         "captions": latest.get("captions") or {},
                     }
-                    print(f"↩ Queue empty — building carousel from most recent post {latest_key}: {str(active['topic'])[:50]}")
+                    print(f"↩ Queue empty — building carousel from most recent unused post {latest_key}: {str(active['topic'])[:50]}")
                 else:
                     print("❌ No active bundle, queue, or posted content.")
                     sys.exit(0)

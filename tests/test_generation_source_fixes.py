@@ -272,6 +272,18 @@ class CarouselFallbackTest(unittest.TestCase):
         }
         self.assertEqual(max(posted, key=gcfb._post_number), "404")
 
+    def test_latest_unused_skips_used_suffix(self):
+        state = {
+            "posted_bundle_content": {
+                "382-15s": {"post_id": "382-15s", "topic": "old"},
+                "404": {"post_id": "404", "topic": "used"},
+                "403": {"post_id": "403", "topic": "new"},
+            }
+        }
+        key, latest = gcfb._latest_unused_post(state, {"404"})
+        self.assertEqual(key, "403")
+        self.assertEqual(latest["topic"], "new")
+
 
 class PortraitEditorialTest(unittest.TestCase):
     BEATS = [
