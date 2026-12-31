@@ -1,5 +1,5 @@
 {
-    "current_day_index": 54,
+    "current_day_index": 55,
     "history": [
         {
             "day": 1,
@@ -585,9 +585,35 @@
             "day": 54,
             "timestamp": "2026-12-30T18:39:25.882554",
             "image": "images/day54_20261230_183816.jpg"
+        },
+        {
+            "day": 55,
+            "timestamp": "2026-12-31T18:56:26.716264",
+            "image": "images/day55_20261231_185541.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_55_c1",
+            "timestamp": "20261231_185541",
+            "image": "images/day55_20261231_185541.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "Last Tuesday at 8:47 PM, I sat on the kitchen floor with Maya and her stuffed giraffe, watching her try to pull apart the stitching. I had just finished a board meeting about our new parental control features, yet I was still refreshing my notifications every three minutes. I was physically there, but mentally checking out. That disconnect was the wake-up call I needed. I read a study in Child Development showing that parental phone use during play reduces a child\u2019s sense of security and engagement. I started using \"Do Not Disturb\" from 7 to 8 PM and placing my phone face-down across the room. Last night, Maya fell asleep holding her giraffe for the first time in months. Try this tonight: set a 15-minute timer before dinner, put your phone in another room, and notice what your child does without distraction. What did you lose when you reached for your phone instead of staying present?\n\nTell us what happened in your house: digitalguardianwellness.org/community\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "Tonight: set your phone aside for 15 minutes before dinner and see what magic happens.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "Last Tuesday at 8:47 PM, I sat on our kitchen floor with Maya\u2019s stuffed giraffe clutched in one hand and my phone in the other, watching her try to dismantle the toy\u2019s stitched seam. I\u2019d just finished a board meeting about our new parental control features, and suddenly realized I\u2019d been checking notifications every three minutes since 6 PM\u2014even while she was showing me her \u201csecret compartment.\u201d  \n\nThe shift happened when I read a 2019 study in *Child Development* showing that parental phone use during play reduces a child\u2019s sense of security and engagement. I started using my phone\u2019s \u201cDo Not Disturb\u201d mode from 7-8 PM, placing it face-down across the room. Last night, Maya fell asleep with her giraffe still in her hands for the first time in months.  \n\nTry this tonight: set a 15-minute timer before dinner, put your phone in another room, and notice what your child does without distraction.  \n\nWhat did you lose when you reached for your phone instead of staying present?",
+            "platforms_posted": [],
+            "type": "TOFU",
+            "pillar": "Builder",
+            "topic": "Poll: have you ever done a notification Sabbath?",
+            "audience": "Professionals",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -814,7 +840,7 @@
             "day_54_c1"
         ]
     },
-    "last_topic": "Poll: would you pay for a family digital wellness tool?",
+    "last_topic": "Poll: have you ever done a notification Sabbath?",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
