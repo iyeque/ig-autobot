@@ -1,5 +1,5 @@
 {
-    "current_day_index": 55,
+    "current_day_index": 56,
     "history": [
         {
             "day": 1,
@@ -590,9 +590,35 @@
             "day": 55,
             "timestamp": "2026-12-31T18:56:26.716264",
             "image": "images/day55_20261231_185541.jpg"
+        },
+        {
+            "day": 56,
+            "timestamp": "2027-01-01T18:58:35.649542",
+            "image": "images/day56_20270101_185756.jpg"
         }
     ],
-    "content_queue": [],
+    "content_queue": [
+        {
+            "post_id": "day_56_c1",
+            "timestamp": "20270101_185756",
+            "image": "images/day56_20270101_185756.jpg",
+            "carousel": [],
+            "captions": {
+                "linkedin": "Last Tuesday at 7:15 p.m., I was sitting cross-legged on the living room floor, my daughter humming a broken kazoo tune while I tried to finish a report. Notifications buzzed from my phone-sales metrics, a Slack message from the CEO, a text about diapers.\n\nI put the phone face-down on the carpet, right next to her. I grabbed a yellow legal pad instead. I wrote down one sentence: \"I see you.\" And then I described what she was doing-juice cup, humming, smudged cheeks.\n\nThat act of writing it down made me stop. It wasn't about the app versus the notebook. It was the choice to shift attention, even for thirty seconds, from the glowing rectangle to the real, messy moment in front of me.\n\nTonight, try this: before you check your phone in the morning or before you fall asleep, draw one thing you noticed that was small but true. A crack in the sidewalk. A bird on the fire escape. The way your child\u2019s pajamas are twisted on the chair. Keep it simple. Just a line or two. You don\u2019t need an app to remember it.\n\nWould you trade an app for a notebook if it helped you notice what\u2019s already here?\n\nTell us what happened in your house: digitalguardianwellness.org/community\n\n#DigitalGuardian #DigitalParenting #DigitalSafety #ParentingTips",
+                "bluesky": "I put the phone down and wrote \"I see you.\" Now I try to notice one small thing when I wake up or fall asleep. No app needed.\n\nWant to read more?... check out my LinkedIn"
+            },
+            "master_reflection": "Last Tuesday at 7:15 p.m., I was sitting cross-legged on our living room floor, one handtyping frantically on my phone, the other wiping sticky fingers from my daughter\u2019s face. She had just finished a sippy cup of apple juice, the kind with the spout that squeaks when you tilt it just right, and she was humming this off-key song that sounded like a broken kazoo. I was trying to finish a report for a board meeting, but my phone kept buzzing with notifications\u2014some sales metric I\u2019d missed, a Slack message from the CEO, a text from my sister asking if I\u2019d picked up more diapers.\n\nWhat changed was this: I put the phone face-down on the carpet, right next to her, and picked up a yellow legal pad instead. I didn\u2019t delete any apps or promise I\u2019d never scroll again. I just wrote down one sentence: \u201cI see you.\u201d And then I wrote what she was doing\u2014juice cup, humming, cheeks smudged with pulp. That act of writing it down, of naming it, made me stop. It wasn\u2019t the app versus the notebook thing that mattered. It was the choice to shift attention, even for thirty seconds, from the glowing rectangle to the real, messy, present moment in front of me.\n\nTonight, try this: before you check your phone when you wake up or before you fall asleep, draw one thing you noticed today that was small but true. A crack in the sidewalk. A bird on the fire escape. The way your child\u2019s pajamas were twisted on the chair. Keep it simple. Just a line or two. You don\u2019t need an app to remember it.\n\nWould you trade an app for a notebook if it helped you notice what\u2019s already here?",
+            "platforms_posted": [],
+            "type": "TOFU",
+            "pillar": "Builder",
+            "topic": "Poll: would you trade an app for a notebook if it helped?",
+            "audience": "All",
+            "platforms_prepared": [
+                "linkedin",
+                "bluesky"
+            ]
+        }
+    ],
     "active_bundle": null,
     "platform_posted_bundles": {
         "bluesky": [
@@ -821,7 +847,7 @@
             "day_55_c1"
         ]
     },
-    "last_topic": "Poll: have you ever done a notification Sabbath?",
+    "last_topic": "Poll: would you trade an app for a notebook if it helped?",
     "posted_bundle_content": {
         "day_26": {
             "post_id": "day_26",
