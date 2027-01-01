@@ -2,9 +2,10 @@
   "posted_ids": [
     1,
     2,
-    3
+    3,
+    4
   ],
-  "last_posted_id": 3,
+  "last_posted_id": 4,
   "schedule": [
     {
       "id": 30,
@@ -1055,12 +1056,18 @@
       "id": 3,
       "title": "Dynamic parchment",
       "posted_at": "2027-01-01T01:03:33.248974Z"
+    },
+    {
+      "id": 4,
+      "title": "Bag of bones",
+      "posted_at": "2027-01-01T12:00:23.116102Z"
     }
   ],
   "posted_fingerprints": [
     "5ad925d1c649686b9ad90b59e13ca7c3464aab9b",
     "9b606e6a135d78d89c3257c6c61be3ba055f139e",
-    "64a70b4969bfe7b99050257f2ba9ec5ad24178a0"
+    "64a70b4969bfe7b99050257f2ba9ec5ad24178a0",
+    "0f5368466c98ce3f2ea13bc22df28f86572b3625"
   ],
   "facebook_posted_ids": [
     13,
@@ -1115,6 +1122,7 @@
     78,
     1,
     2,
-    3
+    3,
+    4
   ]
 }
